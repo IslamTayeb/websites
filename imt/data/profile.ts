@@ -21,7 +21,7 @@ export const heroParagraphs: TextSegment[][] = [
     },
     { text: 'Duke University', href: profileLinks.dukeUniversity },
     {
-      text: " in Durham, NC. I build the data and eval infrastructure that scientific agents and foundation models need. I'm also interested in systems and verifiers. I currently work with ",
+      text: " in Durham, NC. I'm also interested in systems and verifiers. I currently work with ",
     },
     { text: 'Philip Romero', href: profileLinks.romeroLab },
     { text: ' and ' },
