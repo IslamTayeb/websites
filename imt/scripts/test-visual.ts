@@ -1943,10 +1943,9 @@ async function assertHome(page: Page) {
   );
   assert.ok(
     result.heroContentWidth > 0 &&
-      Math.abs(
-        result.heroContactColumnWidth / result.heroContentWidth - 0.25
-      ) <= 0.02,
-    `hero contact column should take 25% of the content row: ${result.heroContactColumnWidth} / ${result.heroContentWidth}`
+      Math.abs(result.heroContactColumnWidth / result.heroContentWidth - 0.3) <=
+        0.02,
+    `hero contact column should take 30% of the content row: ${result.heroContactColumnWidth} / ${result.heroContentWidth}`
   );
   assert.equal(result.heroStoryAlignSelf, 'center');
   assert.ok(

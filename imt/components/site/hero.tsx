@@ -118,7 +118,7 @@ export function Hero() {
         <h1 className="sr-only">Islam Tayeb</h1>
         <div
           data-testid="hero-content"
-          className="flex flex-col gap-3 site-desktop:grid site-desktop:grid-cols-[25%_minmax(0,1fr)] site-desktop:gap-3"
+          className="flex flex-col gap-3 site-desktop:grid site-desktop:grid-cols-[30%_minmax(0,1fr)] site-desktop:gap-3"
         >
           <div
             data-testid="hero-contact-column"
