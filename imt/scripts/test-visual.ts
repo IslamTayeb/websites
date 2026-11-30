@@ -4317,6 +4317,18 @@ async function assertArticle(page: Page) {
     );
     const header = document.querySelector('article > header');
     const headerDate = header?.querySelector<HTMLElement>('time');
+    const headerReadingMeta = header?.querySelector<HTMLElement>(
+      '[data-testid="blog-article-reading-meta"]'
+    );
+    const headerSeparator = header?.querySelector<HTMLElement>(
+      '[data-testid="blog-article-meta-separator"]'
+    );
+    const headerReadingMetaStyle = headerReadingMeta
+      ? getComputedStyle(headerReadingMeta)
+      : null;
+    const headerDateRect = headerDate?.getBoundingClientRect();
+    const headerSeparatorRect = headerSeparator?.getBoundingClientRect();
+    const headerReadingMetaRect = headerReadingMeta?.getBoundingClientRect();
     const toc = document.querySelector<HTMLElement>('.article-toc');
     const tocText = toc?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     const tocMeta = toc?.querySelector<HTMLElement>('.toc-meta');
@@ -4480,6 +4492,24 @@ async function assertArticle(page: Page) {
       headerDateText:
         headerDate?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       headerDateTransform: headerDateStyle?.textTransform ?? '',
+      headerSeparatorText: headerSeparator?.textContent?.trim() ?? '',
+      headerReadingMetaText:
+        headerReadingMeta?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      headerReadingMetaFontFamily: headerReadingMetaStyle?.fontFamily ?? '',
+      headerReadingMetaFontSize: Number.parseFloat(
+        headerReadingMetaStyle?.fontSize ?? '0'
+      ),
+      headerMetaOrder: [
+        headerDateRect?.right ?? 0,
+        headerSeparatorRect?.left ?? 0,
+        headerSeparatorRect?.right ?? 0,
+        headerReadingMetaRect?.left ?? 0,
+      ],
+      headerMetaSameLine:
+        !!headerDateRect &&
+        !!headerReadingMetaRect &&
+        headerReadingMetaRect.top < headerDateRect.bottom &&
+        headerDateRect.top < headerReadingMetaRect.bottom,
       titleText: title?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       titleLeft: title?.getBoundingClientRect().left ?? 0,
       mainContentLeft,
@@ -4607,6 +4637,27 @@ async function assertArticle(page: Page) {
   assert.equal(result.headerRowGap, 4);
   assert.match(result.headerDateText, /^[A-Z][a-z]{2} \d{2}, \d{4}$/);
   assert.equal(result.headerDateTransform, 'none');
+  assert.equal(result.headerSeparatorText, '·');
+  assert.match(
+    result.headerReadingMetaText,
+    /^\d+\.\dK words \(\d+ mins\)$/,
+    'article header reading metadata should match the blog index format'
+  );
+  assert.match(
+    result.headerReadingMetaFontFamily,
+    /Open Sans/,
+    'article header reading metadata should use Open Sans reading copy'
+  );
+  assert.equal(result.headerReadingMetaFontSize, 16);
+  assert.ok(
+    result.headerMetaSameLine,
+    'article header reading metadata should sit beside the date'
+  );
+  assert.deepEqual(
+    result.headerMetaOrder,
+    [...result.headerMetaOrder].sort((left, right) => left - right),
+    `article header should read date, separator, reading metadata: ${result.headerMetaOrder}`
+  );
   for (const text of ['Time', 'Last updated', 'Code', 'GitHub']) {
     assert.ok(result.tocText.includes(text), `TOC should include ${text}`);
   }

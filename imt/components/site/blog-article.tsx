@@ -20,12 +20,30 @@ export function BlogArticle({ post }: { post: BlogPost }) {
           >
             {post.manifest.title}
           </h1>
-          <time
-            dateTime={post.manifest.publishedAt}
-            className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
+          <p
+            data-testid="blog-article-meta"
+            className="flex flex-wrap items-baseline gap-x-2"
           >
-            {formatDate(post.manifest.publishedAt)}
-          </time>
+            <time
+              dateTime={post.manifest.publishedAt}
+              className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
+            >
+              {formatDate(post.manifest.publishedAt)}
+            </time>
+            <span
+              aria-hidden="true"
+              data-testid="blog-article-meta-separator"
+              className="font-mono text-sm text-muted-foreground"
+            >
+              ·
+            </span>
+            <span
+              data-testid="blog-article-reading-meta"
+              className="reading-copy text-base leading-snug text-foreground"
+            >
+              {post.readingMeta}
+            </span>
+          </p>
         </header>
         <ArticleProse html={post.html} />
       </article>
