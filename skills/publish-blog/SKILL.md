@@ -28,8 +28,10 @@ and silent rewording has caused problems before.
 REPO="$(bash "<this skill's directory>/scripts/find-repo.sh")"
 ```
 
-The script prints the repo path, cloning to `~/websites` when the machine has
-no copy, and fast-forwards `main`. It exits non-zero with a reason when the
+The default is `~/Documents/GitHub/websites`, the checkout on the author's Mac,
+which is where this usually runs. The script uses it when it exists; only when
+it does not (a server) does it look in other usual places, then clone to
+`~/websites`. Either way it prints the repo path and fast-forwards `main`. It exits non-zero with a reason when the
 checkout has uncommitted changes or is not on `main`; stop and tell the user
 rather than stashing or switching, since another session may be working there.
 
