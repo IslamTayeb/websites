@@ -33,13 +33,13 @@ export function BlogArticle({ post }: { post: BlogPost }) {
             <span
               aria-hidden="true"
               data-testid="blog-article-meta-separator"
-              className="font-mono text-sm text-muted-foreground"
+              className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
             >
               ·
             </span>
             <span
               data-testid="blog-article-reading-meta"
-              className="reading-copy text-base leading-snug text-foreground"
+              className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
             >
               {post.readingMeta}
             </span>

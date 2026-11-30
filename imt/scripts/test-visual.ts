@@ -4495,10 +4495,20 @@ async function assertArticle(page: Page) {
       headerSeparatorText: headerSeparator?.textContent?.trim() ?? '',
       headerReadingMetaText:
         headerReadingMeta?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      headerReadingMetaFontFamily: headerReadingMetaStyle?.fontFamily ?? '',
-      headerReadingMetaFontSize: Number.parseFloat(
-        headerReadingMetaStyle?.fontSize ?? '0'
-      ),
+      headerReadingMetaStyle: {
+        fontFamily: headerReadingMetaStyle?.fontFamily ?? '',
+        fontSize: headerReadingMetaStyle?.fontSize ?? '',
+        fontWeight: headerReadingMetaStyle?.fontWeight ?? '',
+        letterSpacing: headerReadingMetaStyle?.letterSpacing ?? '',
+        color: headerReadingMetaStyle?.color ?? '',
+      },
+      headerDateStyle: {
+        fontFamily: headerDateStyle?.fontFamily ?? '',
+        fontSize: headerDateStyle?.fontSize ?? '',
+        fontWeight: headerDateStyle?.fontWeight ?? '',
+        letterSpacing: headerDateStyle?.letterSpacing ?? '',
+        color: headerDateStyle?.color ?? '',
+      },
       headerMetaOrder: [
         headerDateRect?.right ?? 0,
         headerSeparatorRect?.left ?? 0,
@@ -4643,12 +4653,11 @@ async function assertArticle(page: Page) {
     /^\d+\.\dK words \(\d+ mins\)$/,
     'article header reading metadata should match the blog index format'
   );
-  assert.match(
-    result.headerReadingMetaFontFamily,
-    /Open Sans/,
-    'article header reading metadata should use Open Sans reading copy'
+  assert.deepEqual(
+    result.headerReadingMetaStyle,
+    result.headerDateStyle,
+    'article header reading metadata should share the date formatting'
   );
-  assert.equal(result.headerReadingMetaFontSize, 16);
   assert.ok(
     result.headerMetaSameLine,
     'article header reading metadata should sit beside the date'
