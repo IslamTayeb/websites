@@ -186,7 +186,7 @@ some fingerspitzengefühl`, `it got me thinking about...`, sentences that
 - **Blog post tags:** Every listed post gets exactly one validated `kind` in
   its JSON manifest: `technical` (built-and-measured write-ups, currently
   Decant and Harmonia), `personal` (pieces built on the author's own story or
-  setup, currently osu! and Ricing macOS), or `opinion` (argued essays,
+  setup, currently It Takes a Village to Leave One, osu!, and Ricing macOS), or `opinion` (argued essays,
   everything else). Off-site writing in
   `data/external-writing.ts` also carries a `kind`, plus the `external` tag
   with its icon, rendered after the kind; there is no `New` tag. Every tag

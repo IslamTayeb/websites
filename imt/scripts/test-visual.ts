@@ -2498,9 +2498,9 @@ async function assertHome(page: Page) {
   assert.deepEqual(
     result.writingPostTags.map((tag) => [tag.kind, tag.label]),
     [
+      ['personal', 'personal'],
       ['opinion', 'opinion'],
       ['technical', 'technical'],
-      ['personal', 'personal'],
     ]
   );
   assert.ok(
@@ -3246,7 +3246,7 @@ async function assertMobileHomeWrappedHighlights(page: Page) {
   });
   await assertWrappedInlineHighlight({
     page,
-    selector: '#writing a[href="/blog/osu-and-fingerspitzengefuhl"]',
+    selector: '#writing a[href="/blog/one-to-zero"]',
     label: 'mobile home writing title',
     colorVariable: 'var(--roy-b)',
   });
@@ -3591,7 +3591,7 @@ async function assertHomeRailHoverAccents(page: Page) {
     .locator('#publications [data-testid="publication-row"]')
     .first();
   const olderWritingRow = page
-    .locator('#writing li', { hasText: 'osu! and Fingerspitzengefühl' })
+    .locator('#writing li', { hasText: 'Becoming the Service' })
     .first();
 
   await assertNeutralRailRowHoverAccent({
@@ -3615,9 +3615,7 @@ async function assertHomeRailHoverAccents(page: Page) {
   await assertNeutralRailRowHoverAccent({
     page,
     row: olderWritingRow,
-    hoverSource: olderWritingRow.locator(
-      'a[href="/blog/osu-and-fingerspitzengefuhl"]'
-    ),
+    hoverSource: olderWritingRow.locator('a[href="/blog/one-to-zero"]'),
     accent: 'b',
     label: 'older writing row',
   });
@@ -4192,6 +4190,7 @@ async function assertBlogIndex(page: Page) {
   // Every row carries exactly one kind; the external row follows it with its
   // external tag.
   assert.deepEqual(result.postTagLabels, [
+    ['personal', 'personal'],
     ['opinion', 'opinion'],
     ['technical', 'technical'],
     ['personal', 'personal'],

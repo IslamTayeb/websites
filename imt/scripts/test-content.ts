@@ -570,8 +570,12 @@ async function main() {
     listedPosts
       .filter((post) => post.manifest.kind === 'personal')
       .map((post) => post.manifest.slug),
-    ['osu-and-fingerspitzengefuhl', 'ricing-macos-for-fun'],
-    'only osu! and Ricing macOS should carry the personal tag'
+    [
+      'it-takes-a-village-to-leave-one',
+      'osu-and-fingerspitzengefuhl',
+      'ricing-macos-for-fun',
+    ],
+    'only It Takes a Village, osu!, and Ricing macOS should carry the personal tag'
   );
   assert.deepEqual(
     listedPosts

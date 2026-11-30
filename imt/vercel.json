@@ -822,6 +822,50 @@
       "permanent": true
     },
     {
+      "source": "/it-takes-a-village-to-leave-one",
+      "has": [
+        {
+          "type": "host",
+          "value": "apmoverflow.xyz"
+        }
+      ],
+      "destination": "https://imt.sh/blog/it-takes-a-village-to-leave-one",
+      "permanent": true
+    },
+    {
+      "source": "/it-takes-a-village-to-leave-one",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.apmoverflow.xyz"
+        }
+      ],
+      "destination": "https://imt.sh/blog/it-takes-a-village-to-leave-one",
+      "permanent": true
+    },
+    {
+      "source": "/it-takes-a-village-to-leave-one/",
+      "has": [
+        {
+          "type": "host",
+          "value": "apmoverflow.xyz"
+        }
+      ],
+      "destination": "https://imt.sh/blog/it-takes-a-village-to-leave-one",
+      "permanent": true
+    },
+    {
+      "source": "/it-takes-a-village-to-leave-one/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.apmoverflow.xyz"
+        }
+      ],
+      "destination": "https://imt.sh/blog/it-takes-a-village-to-leave-one",
+      "permanent": true
+    },
+    {
       "source": "/multi-agents",
       "has": [
         {

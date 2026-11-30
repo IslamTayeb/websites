@@ -180,6 +180,16 @@
       "permanent": true
     },
     {
+      "source": "/it-takes-a-village-to-leave-one",
+      "destination": "https://imt.sh/blog/it-takes-a-village-to-leave-one",
+      "permanent": true
+    },
+    {
+      "source": "/it-takes-a-village-to-leave-one/",
+      "destination": "https://imt.sh/blog/it-takes-a-village-to-leave-one",
+      "permanent": true
+    },
+    {
       "source": "/multi-agents",
       "destination": "https://imt.sh/blog/multi-agents",
       "permanent": true
