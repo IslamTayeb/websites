@@ -21,10 +21,11 @@ export const publications: Publication[] = [
   },
   {
     date: 'May 2025',
-    title: 'Primal dual continual learning for robust antibody design',
+    title:
+      'Does primal-dual continual learning help across antibody design rounds?',
     authors: 'Islam Tayeb, Navid NaderiAlizadeh',
     type: 'Pre-print',
-    href: 'https://doi.org/10.13140/RG.2.2.11182.98880',
+    href: 'https://doi.org/10.5281/zenodo.24711766',
     desc: [
       'Framework for handling distribution shifts in antibody design using constrained continual learning.',
       'I developed the algorithm and implemented the full framework for the Antibody DomainBed benchmark.',

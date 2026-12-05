@@ -2254,12 +2254,8 @@ async function assertHome(page: Page) {
   assert.ok(research?.text.includes('Matthew Lentz'));
   assert.ok(research?.text.includes('May 2026 - Jul 2026'));
   assert.ok(
-    result.experienceLinks.some(
-      (link) =>
-        link.text === 'Trellis' &&
-        link.href === 'https://arxiv.org/abs/2605.15238'
-    ),
-    'the Lentz row should link Trellis'
+    research?.text.includes('Does test-driven development help coding agents?'),
+    'the Lentz row should state the test-driven development question'
   );
   assert.ok(research?.text.includes('Philip Romero'));
   assert.ok(research?.text.includes('Navid NaderiAlizadeh'));
@@ -2349,7 +2345,7 @@ async function assertHome(page: Page) {
       result.experienceLinks.some(
         (link) =>
           link.text === 'Preprint' &&
-          link.href === 'https://doi.org/10.13140/RG.2.2.11182.98880'
+          link.href === 'https://doi.org/10.5281/zenodo.24711766'
       ),
     'the Navid row should carry a linked preprint line'
   );
@@ -2703,7 +2699,7 @@ async function assertHome(page: Page) {
   );
   assert.deepEqual(result.publicationTitleTexts, [
     'Machine learning for predicting and optimizing the CO2 uptake in porous organic polymers',
-    'Primal dual continual learning for robust antibody design',
+    'Does primal-dual continual learning help across antibody design rounds?',
     'Post-synthetic modification of UiO-66 analogue metal-organic framework as potential solid sorbent for direct air capture',
   ]);
   assert.equal(

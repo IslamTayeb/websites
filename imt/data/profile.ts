@@ -11,7 +11,7 @@ export const profile = {
   location: 'Durham, NC',
   hometown: 'Egypt',
   email: 'islam.moh.islamm@gmail.com',
-  role: 'Duke CS student researching ML systems',
+  role: 'Duke CS student building LLM agents for chemistry',
 };
 
 export const heroParagraphs: TextSegment[][] = [
@@ -21,13 +21,13 @@ export const heroParagraphs: TextSegment[][] = [
     },
     { text: 'Duke University', href: profileLinks.dukeUniversity },
     {
-      text: " in Durham, NC. I'm also interested in systems and verifiers. I currently work with ",
+      text: ' in Durham, NC. I currently work with ',
     },
     { text: 'Philip Romero', href: profileLinks.romeroLab },
     { text: ' and ' },
     { text: 'Kevin Yang', href: profileLinks.kevinYang },
     {
-      text: ' to extract data at scale and study how it affects chemistry foundation models.',
+      text: " on LLM agents for chemistry and biology. I want agents to work in chemistry the way they do in code. I'm also interested in systems and verifiers.",
     },
   ],
   [

@@ -102,13 +102,7 @@ export const experienceGroups: ExperienceGroup[] = [
         date: 'May 2026 - Jul 2026',
         href: 'https://users.cs.duke.edu/~mlentz/',
         state: 'ended',
-        desc: 'Test-passing code by construction, building on Trellis',
-        descLinks: [
-          {
-            text: 'Trellis',
-            href: 'https://arxiv.org/abs/2605.15238',
-          },
-        ],
+        desc: 'Does test-driven development help coding agents?',
       },
       {
         org: 'Duke University',
@@ -125,7 +119,7 @@ export const experienceGroups: ExperienceGroup[] = [
             links: [
               {
                 text: 'Preprint',
-                href: 'https://doi.org/10.13140/RG.2.2.11182.98880',
+                href: 'https://doi.org/10.5281/zenodo.24711766',
               },
             ],
           },
@@ -178,7 +172,7 @@ export const experienceGroups: ExperienceGroup[] = [
       {
         org: 'Soff (YC S24; now Westgate Supply)',
         orgKey: 'soff',
-        date: 'May 2025 - Oct 2025',
+        date: 'May 2025 - Aug 2025',
         href: 'https://www.ycombinator.com/companies/westgate',
         state: 'ended',
         desc: 'Agentic sales intelligence for manufacturers, employee #2',
