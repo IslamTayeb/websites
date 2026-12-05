@@ -27,7 +27,7 @@ export const heroParagraphs: TextSegment[][] = [
     { text: ' and ' },
     { text: 'Kevin Yang', href: profileLinks.kevinYang },
     {
-      text: " on LLM agents for chemistry and biology. I want agents to work in chemistry the way they do in code. I'm also interested in systems and verifiers.",
+      text: " on LLM agents for chemistry and biology. I want agents to be as good at science as they are at coding. I'm also interested in systems and verifiers.",
     },
   ],
   [
