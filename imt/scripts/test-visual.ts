@@ -2664,8 +2664,8 @@ async function assertHome(page: Page) {
     'publication type and journal should match publication date color'
   );
   assert.deepEqual(result.publicationMetaLineTexts, [
-    'Research Article / Journal of Environmental Chemical Engineering',
     'Pre-print',
+    'Research Article / Journal of Environmental Chemical Engineering',
     'Research Article / Journal of CO2 Utilization',
   ]);
   assert.equal(
@@ -2698,16 +2698,16 @@ async function assertHome(page: Page) {
     'publication title links should stay visibly underlined'
   );
   assert.deepEqual(result.publicationTitleTexts, [
-    'Machine learning for predicting and optimizing the CO2 uptake in porous organic polymers',
     'Does primal-dual continual learning help across antibody design rounds?',
+    'Machine learning for predicting and optimizing the CO2 uptake in porous organic polymers',
     'Post-synthetic modification of UiO-66 analogue metal-organic framework as potential solid sorbent for direct air capture',
   ]);
   assert.equal(
-    result.publicationTitleLineChecks[0]?.organicPolymersSameLine,
+    result.publicationTitleLineChecks[1]?.organicPolymersSameLine,
     true,
-    'first publication title should keep organic polymers on one rendered line'
+    'the porous polymers title should keep organic polymers on one rendered line'
   );
-  assert.deepEqual(result.publicationTitleSubscripts, [['2'], [], []]);
+  assert.deepEqual(result.publicationTitleSubscripts, [[], ['2'], []]);
   assert.equal(
     result.publicationSelfAuthors.length,
     result.publicationAuthors.length,

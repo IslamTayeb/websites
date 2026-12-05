@@ -5,6 +5,18 @@ export const scholarProfileUrl =
 
 export const publications: Publication[] = [
   {
+    date: 'Dec 2026',
+    title:
+      'Does primal-dual continual learning help across antibody design rounds?',
+    authors: 'Islam Tayeb, Navid NaderiAlizadeh',
+    type: 'Pre-print',
+    href: 'https://doi.org/10.5281/zenodo.24711766',
+    desc: [
+      'Framework for handling distribution shifts in antibody design using constrained continual learning.',
+      'I developed the algorithm and implemented the full framework for the Antibody DomainBed benchmark.',
+    ],
+  },
+  {
     date: 'Sep 2025',
     title:
       'Machine learning for predicting and optimizing the CO₂ uptake in porous organic polymers',
@@ -17,18 +29,6 @@ export const publications: Publication[] = [
     desc: [
       'Developed a machine learning framework to predict CO₂ adsorption capacity in porous organic polymers using gradient boosting and genetic algorithms.',
       'I helped develop the ML framework, performed data curation and processing, and helped write the original manuscript.',
-    ],
-  },
-  {
-    date: 'May 2025',
-    title:
-      'Does primal-dual continual learning help across antibody design rounds?',
-    authors: 'Islam Tayeb, Navid NaderiAlizadeh',
-    type: 'Pre-print',
-    href: 'https://doi.org/10.5281/zenodo.24711766',
-    desc: [
-      'Framework for handling distribution shifts in antibody design using constrained continual learning.',
-      'I developed the algorithm and implemented the full framework for the Antibody DomainBed benchmark.',
     ],
   },
   {
