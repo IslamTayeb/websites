@@ -53,7 +53,7 @@ export const heroParagraphs: TextSegment[][] = [
     { text: '.' },
   ],
   [
-    { text: 'In high school, I worked as a graphic designer for an ' },
+    { text: 'In high school, I was a graphic designer for an ' },
     { text: 'esports team', href: profileLinks.esports },
     { text: '. I also played ' },
     { text: 'osu!', href: profileLinks.osu },
