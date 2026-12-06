@@ -50,7 +50,7 @@ export const heroParagraphs: TextSegment[][] = [
     { text: 'Tetris', href: profileLinks.tetris },
     { text: ' and ' },
     { text: 'Monkeytype', href: profileLinks.monkeytype },
-    { text: ' in my free time.' },
+    { text: '.' },
   ],
   [
     { text: 'In high school, I worked as a graphic designer for an ' },
