@@ -102,7 +102,7 @@ export const experienceGroups: ExperienceGroup[] = [
         date: 'May 2026 - Jul 2026',
         href: 'https://users.cs.duke.edu/~mlentz/',
         state: 'ended',
-        desc: 'Does test-driven development help coding agents? (not really) w/ Matthew Lentz',
+        desc: 'Does test-driven development help coding agents? (not really)',
       },
       {
         org: 'Duke University',
