@@ -48,7 +48,7 @@ This setup automatically clusters applications by "category" in a way that I've 
 4.  Go to `Settings > Keyboard > Keyboard Shortcuts`
 5.  Open `Mission Control > Mission Control`. You can then set up key-binds for `Switch to Desktop X`
 
-Beyond organizing applications across spaces, you also want to manage windows within each space. A window tiling manager positions your windows in a non-overlapping grid so you're not resizing them manually. Though MacOS has basic window snapping if you right-click the full-screen button, I recommend [*Rectangle*](https://rectangleapp.com/) to add keyboard shortcuts for manual arrangement. If you come from Linux, you might know [*Hyprland*](https://github.com/hyprwm/Hyprland) or [*i3*](https://i3wm.org/), which are automatic tiling managers. *Yabai* is similar but integrates with macOS spaces - new windows slot into the grid automatically, and you navigate entirely via keyboard.<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>
+Beyond organizing applications across spaces, you also want to manage windows within each space. A window tiling manager positions your windows in a non-overlapping grid so you're not resizing them manually. Though MacOS has basic window snapping if you right-click the full-screen button, I recommend [*Rectangle*](https://rectangleapp.com/) to add keyboard shortcuts for manual arrangement. If you come from Linux, you might know [*Hyprland*](https://github.com/hyprwm/Hyprland) or [*i3*](https://i3wm.org/), which are automatic tiling managers. *Yabai* is the Mac equivalent (works with spaces, new windows slot in automatically, keyboard only).<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>
 
 <video aria-label="Screen recording of terminal windows being arranged side by side with the macOS window tiling controls." autoplay="" loop="" muted="" playsinline="" style="max-width: 100%" src="/static/media/clipboard-20251012-200207-953.mp4"></video>*MacOS's default window tiling manager*
 
@@ -58,9 +58,9 @@ With how accessible tools like [*Lovable*](https://lovable.dev/) and [*Raycast*]
 
 For example, I've been using multiple sources for interview prep this cycle: Leetcode, Neetcode, InterviewDB, etc. To log my solutions in a centralized database, I've decided to create a repository where I keep them. I found the continuous copy-pasting followed by 3 git commands clunky, so I vibe coded [*solve-log*](https://solve-log.lovable.app/) in 5 prompts to automate this process.
 
-Another example: I switched browsers to *Helium* partially because of their `!bangs` system. If you're unfamiliar, `!bangs` let you search specific sites directly from your address bar – type `!gh react` and you're searching GitHub for React, or `!w quantum mechanics` to jump straight to Wikipedia. Instead of opening a site, finding the search bar, and typing my query, I just type the bang and search term. It sounds minor, but when you're constantly jumping between documentation, tools, and resources, those saved clicks add up. The workflow becomes: think of what you need from the site/service > type it > you're there.
+Another example: I switched browsers to *Helium* partially because of their `!bangs` system. e.g. `!gh react` searches GitHub for React straight from my address bar, `!w quantum mechanics` goes to Wikipedia. I jump between docs and tools all day so skipping the open site > find search bar > type query dance is nice.
 
-Reminder: automation is more about cognitive overhead than saving time. A 30-second workflow done 10x a day is 10 times your brain has to shift gears, so if you catch yourself repeating something, automate it.
+Reminder: I care less about the time saved than the context switch. If you catch yourself doing a 30-second workflow 10x a day, automate it.
 
 ### Keyboard > Mouse
 
@@ -72,7 +72,7 @@ For example, I often find myself drowning in tabs, even without duplicates. So, 
 
 Another example: I share files often. I found the default flow jarring: download file > open *Finder* > click *Downloads* > drag + drop file > send. However, a quick search through *Raycast*'s extension store led me to the [*Downloads Manager*](https://www.raycast.com/thomas/downloads-manager) extension, which had a shortcut for Pasting latest download. Now, my flow feels way snappier: download a file > press <kbd>⌘ + ⌥ + V</kbd> > send.
 
-In the same vein, I switched to *Neovim* once I caught myself constantly reaching for my mouse in *VS Code*. With [Vim motions](https://www.barbarianmeetscoding.com/boost-your-coding-fu-with-vscode-and-vim/moving-blazingly-fast-with-the-core-vim-motions/), your hands never leave the keyboard (navigation, editing, refactoring). Fair warning: the learning curve is brutal, and I was way slower for the first few weeks until muscle memory kicked in.
+In the same vein, I switched to *Neovim* once I caught myself constantly reaching for my mouse in *VS Code*. With [Vim motions](https://www.barbarianmeetscoding.com/boost-your-coding-fu-with-vscode-and-vim/moving-blazingly-fast-with-the-core-vim-motions/), your hands never leave the keyboard (navigation, editing, refactoring). The learning curve was brutal though, I was way slower for the first few weeks until muscle memory kicked in.
 
 ## My Stack
 
