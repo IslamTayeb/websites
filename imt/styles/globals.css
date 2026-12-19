@@ -389,8 +389,8 @@
   .section-title-rule {
     display: inline;
     background: linear-gradient(
-        color-mix(in oklch, var(--section-color) 40%, transparent),
-        color-mix(in oklch, var(--section-color) 40%, transparent)
+        color-mix(in oklch, var(--section-color) 65%, transparent),
+        color-mix(in oklch, var(--section-color) 65%, transparent)
       )
       left bottom / calc(100% - 0.2em) 0.42em no-repeat;
   }

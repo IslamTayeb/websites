@@ -1117,7 +1117,7 @@ async function assertHome(page: Page) {
         ) ?? '';
       const probe = document.createElement('span');
 
-      probe.style.backgroundImage = `linear-gradient(color-mix(in oklch, var(--roy-${hue}) 40%, transparent), color-mix(in oklch, var(--roy-${hue}) 40%, transparent))`;
+      probe.style.backgroundImage = `linear-gradient(color-mix(in oklch, var(--roy-${hue}) 65%, transparent), color-mix(in oklch, var(--roy-${hue}) 65%, transparent))`;
       document.body.append(probe);
       const expectedBackgroundImage = getComputedStyle(probe).backgroundImage;
       probe.remove();
@@ -2422,7 +2422,7 @@ async function assertHome(page: Page) {
         rule.backgroundRepeat === 'no-repeat' &&
         rule.backgroundPosition === '0% 100%' &&
         / 6\.72px$/.test(rule.backgroundSize),
-      `section title should carry the 0.42em hover bar in a 40% tint of the section hue: ${JSON.stringify(rule)}`
+      `section title should carry the 0.42em hover bar in a 65% tint of the section hue: ${JSON.stringify(rule)}`
     );
   }
   assert.ok(
@@ -5061,7 +5061,7 @@ async function assertBlogIndex(page: Page) {
     const blueRuleProbe = document.createElement('span');
 
     blueRuleProbe.style.backgroundImage =
-      'linear-gradient(color-mix(in oklch, var(--roy-b) 40%, transparent), color-mix(in oklch, var(--roy-b) 40%, transparent))';
+      'linear-gradient(color-mix(in oklch, var(--roy-b) 65%, transparent), color-mix(in oklch, var(--roy-b) 65%, transparent))';
     document.body.append(blueRuleProbe);
     const blueRuleBackgroundImage =
       getComputedStyle(blueRuleProbe).backgroundImage;
@@ -5263,7 +5263,7 @@ async function assertBlogIndex(page: Page) {
       result.titleRule.backgroundImage ===
         result.titleRule.expectedBackgroundImage &&
       / 6\.72px$/.test(result.titleRule.backgroundSize),
-    `blog index title should carry the 0.42em hover bar in a 40% blue tint: ${JSON.stringify(result.titleRule)}`
+    `blog index title should carry the 0.42em hover bar in a 65% blue tint: ${JSON.stringify(result.titleRule)}`
   );
   assert.ok(
     result.rss.count === 1 &&
