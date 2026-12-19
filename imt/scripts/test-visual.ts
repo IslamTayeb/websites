@@ -3243,7 +3243,7 @@ async function assertMobileHomeWrappedHighlights(page: Page) {
   await researchMore.click();
   await assertWrappedInlineHighlight({
     page,
-    selector: 'a[href="https://sites.duke.edu/navid/"]',
+    selector: '#experience a[href="https://sites.duke.edu/navid/"]',
     label: 'mobile experience advisor org link',
     colorVariable: 'var(--roy-o)',
   });

@@ -16,19 +16,21 @@ export const profile = {
 
 export const heroParagraphs: TextSegment[][] = [
   [
+    { text: "I'm a researcher at " },
+    { text: 'LatchBio', href: profileLinks.latchBio },
     {
-      text: "I'm a senior studying Computer Science at ",
+      text: ', working on making agents as good at science as they are at coding. I studied CS at ',
     },
     { text: 'Duke University', href: profileLinks.dukeUniversity },
-    {
-      text: ' in Durham, NC. I currently work with ',
-    },
+    { text: ', where I was advised by ' },
     { text: 'Philip Romero', href: profileLinks.romeroLab },
-    { text: ' and ' },
+    { text: ', ' },
     { text: 'Kevin Yang', href: profileLinks.kevinYang },
-    {
-      text: " on LLM agents for chemistry and biology. I want agents to be as good at science as they are at coding. I'm also interested in systems and verifiers.",
-    },
+    { text: ', ' },
+    { text: 'Matthew Lentz', href: profileLinks.matthewLentz },
+    { text: ', and ' },
+    { text: 'Navid NaderiAlizadeh', href: profileLinks.navidNaderiAlizadeh },
+    { text: ". I'm also interested in systems and verifiers." },
   ],
   [
     {

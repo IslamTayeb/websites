@@ -15,7 +15,7 @@ export const newsItems: NewsItem[] = [
   {
     segments: [
       { text: 'Graduated from ' },
-      { text: 'Duke', href: 'https://duke.edu/' },
+      { text: 'Duke University', href: 'https://www.duke.edu/' },
       { text: ' + joining ' },
       { text: 'LatchBio', href: 'https://latch.bio/' },
       { text: ' as a researcher' },
