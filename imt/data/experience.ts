@@ -39,12 +39,16 @@ type ExperienceRole = {
 
 export type ExperienceGroup = {
   kind: 'research' | 'engineering' | 'teaching' | 'open-source';
+  // Show only the newest `visibleCount` roles until "show more..." is
+  // checked. Omit to show every role.
+  visibleCount?: number;
   roles: ExperienceRole[];
 };
 
 export const experienceGroups: ExperienceGroup[] = [
   {
     kind: 'research',
+    visibleCount: 3,
     roles: [
       /*
       {
@@ -58,6 +62,15 @@ export const experienceGroups: ExperienceGroup[] = [
         desc: 'GPU acceleration of protein search',
       },
       */
+      {
+        org: 'LatchBio',
+        orgKey: 'latch',
+        date: 'Incoming Jan 2027',
+        href: 'https://latch.bio/',
+        incoming: true,
+        state: 'incoming',
+        desc: 'Making frontier models better at chemistry',
+      },
       {
         org: 'Duke University',
         orgKey: 'duke',

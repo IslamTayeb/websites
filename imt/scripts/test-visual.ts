@@ -1219,8 +1219,8 @@ async function assertHome(page: Page) {
       const toggle = group.querySelector<HTMLElement>(
         '[data-testid="experience-group-toggle"]'
       );
-      const showMore = [...group.querySelectorAll('button')].find(
-        (button) => button.textContent?.trim() === 'show more...'
+      const showMore = group.querySelector<HTMLElement>(
+        '[data-testid="experience-more-control"]'
       );
       const showMoreWrap = group.querySelector<HTMLElement>(
         '[data-testid="experience-more-row"]'
@@ -1637,7 +1637,9 @@ async function assertHome(page: Page) {
     const mutedToken = getComputedStyle(mutedProbe).color;
     mutedProbe.remove();
 
-    const showMoreActionStyles = [...document.querySelectorAll('a, button')]
+    const showMoreActionStyles = [
+      ...document.querySelectorAll('a, button, label'),
+    ]
       .filter((element) =>
         /show more/i.test(element.textContent?.replace(/\s+/g, ' ') ?? '')
       )
@@ -2248,9 +2250,9 @@ async function assertHome(page: Page) {
   );
 
   assert.equal(research?.expanded, 'true', 'research should default open');
-  assert.equal(research?.rows, 4, 'research should show all 4 rows');
+  assert.equal(research?.rows, 3, 'research should show its newest 3 rows');
   assert.ok(research?.text.includes('Research'));
-  assert.equal(research?.hasShowMore, false, 'research should not show more');
+  assert.equal(research?.hasShowMore, true, 'research should offer show more');
   assert.ok(research?.text.includes('Matthew Lentz'));
   assert.ok(research?.text.includes('May 2026 - Jul 2026'));
   assert.ok(
@@ -2373,8 +2375,8 @@ async function assertHome(page: Page) {
   );
   assert.deepEqual(
     result.experienceLineLabels,
-    ['Grants:', 'Outputs:', 'Outputs:', 'Collabs & Grants:', 'Outputs:'],
-    'research description lines should carry lead-in labels'
+    ['Grants:', 'Outputs:'],
+    'visible research description lines should carry lead-in labels'
   );
   assert.ok(
     result.experienceLineLabelsItalic,
@@ -3234,12 +3236,18 @@ async function assertWrappedInlineHighlight({
 }
 
 async function assertMobileHomeWrappedHighlights(page: Page) {
+  // The longest advisor title sits past research's visible count, so reveal
+  // the older rows for this check and hide them again after.
+  const researchMore = page.getByTestId('experience-more-control');
+
+  await researchMore.click();
   await assertWrappedInlineHighlight({
     page,
     selector: 'a[href="https://sites.duke.edu/navid/"]',
     label: 'mobile experience advisor org link',
     colorVariable: 'var(--roy-o)',
   });
+  await researchMore.click();
   await assertWrappedInlineHighlight({
     page,
     selector: '#writing a[href="/blog/one-to-zero"]',
@@ -3411,20 +3419,29 @@ async function assertExperienceLastRowConnectors(page: Page) {
       ),
     ].map((group) => ({
       kind: group.dataset.group ?? '',
-      rows: [...group.querySelectorAll<HTMLElement>('li')].map((row) => {
-        const connector = row.querySelector<HTMLElement>(
-          ':scope > [data-testid="rail-connector"]'
-        );
+      // Roles only: the "show more..." action row has no dot, and roles past
+      // a group's visible count are hidden until it is checked. A closed
+      // group's rows are all unrendered, so those keep every role.
+      rows: [...group.querySelectorAll<HTMLElement>('li')]
+        .filter(
+          (row) =>
+            row.querySelector(':scope > [data-testid="rail-dot"]') &&
+            !row.classList.contains('hidden')
+        )
+        .map((row) => {
+          const connector = row.querySelector<HTMLElement>(
+            ':scope > [data-testid="rail-connector"]'
+          );
 
-        return connector
-          ? {
-              dashed: getComputedStyle(connector).backgroundImage.includes(
-                'repeating-linear-gradient'
-              ),
-              height: connector.getBoundingClientRect().height,
-            }
-          : null;
-      }),
+          return connector
+            ? {
+                dashed: getComputedStyle(connector).backgroundImage.includes(
+                  'repeating-linear-gradient'
+                ),
+                height: connector.getBoundingClientRect().height,
+              }
+            : null;
+        }),
     }))
   );
 
@@ -3580,7 +3597,7 @@ async function assertExperienceTitleHoverColors(page: Page) {
 async function assertHomeRailHoverAccents(page: Page) {
   const endedExperienceRow = page
     .locator('#experience li', {
-      hasText: 'Duke University Navid NaderiAlizadeh',
+      hasText: 'Duke University Matthew Lentz',
     })
     .first();
   const publicationRow = page
@@ -3672,7 +3689,7 @@ async function assertExperienceInteractions(page: Page) {
       .locator('[data-testid="rail-title"]:visible')
       .count();
 
-  assert.equal(await groupRows('research'), 4);
+  assert.equal(await groupRows('research'), 3);
   assert.equal(await groupRows('engineering'), 0);
   assert.equal(await groupRows('teaching'), 0);
 
@@ -3703,7 +3720,7 @@ async function assertExperienceInteractions(page: Page) {
     groupBox.x + groupBox.width - 4,
     toggleBox.y + toggleBox.height / 2
   );
-  assert.equal(await groupRows('research'), 4);
+  assert.equal(await groupRows('research'), 3);
 
   await page
     .locator('[data-testid="experience-group"][data-group="research"]')
@@ -3715,14 +3732,14 @@ async function assertExperienceInteractions(page: Page) {
     .locator('[data-testid="experience-group"][data-group="research"]')
     .getByTestId('experience-group-toggle')
     .click();
-  assert.equal(await groupRows('research'), 4);
+  assert.equal(await groupRows('research'), 3);
 
   const engineeringGroup = page.locator(
     '[data-testid="experience-group"][data-group="engineering"]'
   );
   await engineeringGroup.getByTestId('experience-group-toggle').click();
   assert.equal(await groupRows('engineering'), 3);
-  assert.equal(await groupRows('research'), 4);
+  assert.equal(await groupRows('research'), 3);
   const engineeringText = (await engineeringGroup.textContent()) ?? '';
   assert.ok(engineeringText.includes('Duke Impact Investing Group'));
   assert.ok(engineeringText.includes('Collabs: Life Edit Therapeutics'));
@@ -3731,13 +3748,27 @@ async function assertExperienceInteractions(page: Page) {
     1,
     'the DIIG row should link to dukeimpact.com'
   );
+  const researchMore = page
+    .locator('[data-testid="experience-group"][data-group="research"]')
+    .getByTestId('experience-more-control');
   assert.equal(
-    await page
-      .locator('#experience')
-      .getByRole('button', { name: /show (more|less)\.\.\./ })
-      .count(),
-    0,
-    'experience should not render show more or show less controls'
+    await page.getByTestId('experience-more-control').count(),
+    1,
+    'only research should render a show more control'
+  );
+  assert.equal((await researchMore.innerText()).trim(), 'show more...');
+  await researchMore.click();
+  assert.equal(
+    await groupRows('research'),
+    5,
+    'show more should reveal the older research rows'
+  );
+  assert.equal((await researchMore.innerText()).trim(), 'show less...');
+  await researchMore.click();
+  assert.equal(
+    await groupRows('research'),
+    3,
+    'show less should hide the older research rows again'
   );
 
   await page

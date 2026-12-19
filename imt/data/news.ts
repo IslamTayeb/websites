@@ -14,6 +14,16 @@ export const NEWS_ROW_LIMIT = 3;
 export const newsItems: NewsItem[] = [
   {
     segments: [
+      { text: 'Graduated from ' },
+      { text: 'Duke', href: 'https://duke.edu/' },
+      { text: ' + joining ' },
+      { text: 'LatchBio', href: 'https://latch.bio/' },
+      { text: ' as a researcher' },
+    ],
+    date: 'Dec 2026',
+  },
+  {
+    segments: [
       { text: 'Presented at the ' },
       {
         text: 'AI Scientist Summer Workshop',

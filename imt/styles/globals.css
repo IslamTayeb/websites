@@ -356,6 +356,22 @@
   .royb-link-hover-scope:focus-visible .royb-link-hover-icon {
     color: var(--section-color, var(--roy-b));
   }
+  /* The connector under the last role shown by default: dashed while older
+     roles are hidden, solid once "show more..." is checked. */
+  .experience-more-edge {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--color-border) 0 4px,
+      transparent 4px 9px
+    );
+  }
+
+  .group\/experience-more:has(:checked) .experience-more-edge {
+    background-color: var(--color-border);
+    background-image: none;
+  }
+
   .experience-index-leader {
     text-decoration-line: underline;
     text-decoration-color: color-mix(in oklch, currentColor 42%, transparent);

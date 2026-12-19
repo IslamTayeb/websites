@@ -10,7 +10,8 @@ export type OrgKey =
   | 'soff'
   | 'diig'
   | 'dihi'
-  | 'raycast';
+  | 'raycast'
+  | 'latch';
 
 type OrgMarkDef = {
   label: string;
@@ -94,6 +95,15 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
     weight: 1.05,
     paths: [
       'M4 10.33L4 12L0 7.99L0.84 7.16ZM5.67 12L4 12L8.01 16L8.84 15.16ZM15.17 8.83L16 8L8 0L7.17 0.83L10.33 4L8.42 4L6.21 1.79L5.38 2.63L6.75 4L5.79 4L5.79 10.21L12 10.21L12 9.25L13.37 10.63L14.21 9.79L12 7.58L12 5.67ZM4.42 3.58L3.59 4.42L4.48 5.31L5.32 4.48ZM11.52 10.68L10.69 11.52L11.59 12.41L12.42 11.58ZM2.63 5.37L1.79 6.21L4 8.42L4 6.75ZM9.25 12L7.58 12L9.79 14.21L10.63 13.37Z',
+    ],
+  },
+  // LatchBio's site icon (latch.bio/icon.svg), without the rounded tile
+  latch: {
+    label: 'LatchBio',
+    box: [2.87, 0.0, 10.26, 16.0],
+    ink: 79.9,
+    paths: [
+      'M4.97 0L13.1 7.96L4.87 16L2.87 14.04L9.09 7.95L2.97 1.96L4.97 0ZM11.13 0L13.13 1.96L11.12 3.93L9.12 1.97L11.13 0ZM11.12 15.9L9.12 13.94L11.13 11.98L13.13 13.94L11.12 15.9ZM7.01 7.95L5.01 5.99L4.98 6.02L3 7.96L4.97 9.88L5.01 9.92L7.01 7.95Z',
     ],
   },
 };

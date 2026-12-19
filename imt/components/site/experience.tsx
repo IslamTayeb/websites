@@ -5,9 +5,16 @@ import {
   OrgMark,
   orgMarkBalancedHeight,
 } from '@/components/primitives/org-marks';
-import { RailItem, RailList } from '@/components/primitives/rail';
+import {
+  RailActionItem,
+  RailItem,
+  RailList,
+} from '@/components/primitives/rail';
 import { RichText } from '@/components/primitives/rich-text';
-import { RoybLinkText } from '@/components/primitives/royb-link';
+import {
+  roybLinkClassName,
+  RoybLinkText,
+} from '@/components/primitives/royb-link';
 import { BorderedPanel, Section } from '@/components/primitives/section';
 import { cn } from '@/lib/utils';
 
@@ -145,12 +152,16 @@ function RailGroup({
   boxedAdvisorLabels: boolean;
 }) {
   const roles = group.roles;
+  // Roles past `visibleCount` stay in the page but hidden until the
+  // "show more..." checkbox is checked, so the group needs no page script.
+  const visibleCount = group.visibleCount ?? roles.length;
+  const hasHidden = roles.length > visibleCount;
   const markerHeights = roles.map((role) =>
     role.orgKey ? orgMarkBalancedHeight(role.orgKey, 12) : undefined
   );
 
   return (
-    <RailList>
+    <RailList className={hasHidden ? 'group/experience-more' : undefined}>
       {roles.map((role, index) => {
         const state = role.state ?? (role.incoming ? 'incoming' : 'ended');
         // Org marks take the dot's colors as text color; present and incoming
@@ -183,6 +194,10 @@ function RailGroup({
         // The last row trails off dashed, like the publications and writing
         // rails, instead of stopping at its mark.
         const connector = index < roles.length - 1 ? 'solid' : 'dashed';
+        const isHiddenRole = hasHidden && index >= visibleCount;
+        // The last role shown by default trails off dashed toward
+        // "show more...", and turns solid once the older roles follow it.
+        const isMoreEdge = hasHidden && index === visibleCount - 1;
 
         return (
           <RailItem
@@ -260,9 +275,34 @@ function RailGroup({
               </span>
             ))}
             connector={connector}
+            connectorClassName={isMoreEdge ? 'experience-more-edge' : undefined}
+            className={
+              isHiddenRole
+                ? 'hidden group-has-[:checked]/experience-more:grid'
+                : undefined
+            }
           />
         );
       })}
+      {hasHidden ? (
+        <RailActionItem testId="experience-more-row">
+          <label
+            data-testid="experience-more-control"
+            className={cn(
+              roybLinkClassName({ section: 'o' }),
+              'cursor-pointer font-mono text-sm text-muted-foreground has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring'
+            )}
+          >
+            <input type="checkbox" className="sr-only" />
+            <span className="group-has-[:checked]/experience-more:hidden">
+              show more...
+            </span>
+            <span className="hidden group-has-[:checked]/experience-more:inline">
+              show less...
+            </span>
+          </label>
+        </RailActionItem>
+      ) : null}
     </RailList>
   );
 }
