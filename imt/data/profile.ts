@@ -65,4 +65,11 @@ export const heroParagraphs: TextSegment[][] = [
     { text: 'skins', href: profileLinks.skinTwo },
     { text: ' (500K+ downloads).' },
   ],
+  // The sign-off, on its own line under the blurb.
+  [
+    { text: '"' },
+    { text: 'plz enjoy game', href: profileLinks.enjoyGame },
+    { text: '" ~' },
+    { text: 'rrtyui', href: profileLinks.rrtyui },
+  ],
 ];

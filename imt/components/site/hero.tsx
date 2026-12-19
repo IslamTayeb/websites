@@ -12,22 +12,21 @@ function ContactDetails() {
   return (
     <div
       data-testid="hero-contact-card"
-      // 4px side padding: the desktop column is just wide enough for
-      // "Email (copy), LinkedIn," on the first line.
-      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] px-1 py-1.5"
+      // Even 8px padding. The links drop their commas for a 12px gap so two
+      // still fit the first line under the portrait.
+      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] p-2"
     >
       {/* Set like the Experience group labels (RESEARCH, ENGINEERING). */}
-      <span className="block text-sm uppercase leading-6 tracking-[0.2em] text-muted-foreground">
+      <span className="mb-1 block text-sm uppercase leading-none tracking-[0.2em] text-muted-foreground">
         Contact
       </span>
       {/* One running list. 24px rows so each link is a comfortable tap
-          target; inline-block keeps a link and its comma together, and the
-          space between items can hang at a line end. */}
+          target. */}
       <ul
         data-testid="hero-contact-details"
-        className="leading-6 text-foreground"
+        className="flex flex-wrap gap-x-3 leading-6 text-foreground"
       >
-        {contactLinks.map((link, index) => (
+        {contactLinks.map((link) => (
           <Fragment key={link.label}>
             <li className="inline-block">
               {link.copy ? (
@@ -53,7 +52,6 @@ function ContactDetails() {
                   {link.label}
                 </ExternalLink>
               )}
-              {index < contactLinks.length - 1 ? ',' : null}
             </li>{' '}
           </Fragment>
         ))}

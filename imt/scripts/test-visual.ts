@@ -2259,7 +2259,7 @@ async function assertHome(page: Page) {
   );
   assert.equal(
     result.heroContactDetailsText,
-    'Email (copy), LinkedIn, GitHub, X, Scholar',
+    'Email (copy) LinkedIn GitHub X Scholar',
     'hero contact list should run the five links one after another'
   );
   assert.ok(
@@ -3546,8 +3546,8 @@ async function assertMobileHeroContactUnderStory(page: Page) {
   );
   assert.equal(
     result.storyParagraphCount,
-    4,
-    'mobile contact should follow all four story paragraphs'
+    5,
+    'mobile contact should follow the four story paragraphs and the sign-off'
   );
   assert.ok(
     result.contactNewsGap >= 11 && result.contactNewsGap <= 13,

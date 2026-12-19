@@ -31,6 +31,9 @@ export const profileLinks = {
   osu: 'https://osu.ppy.sh/users/11749586',
   skinOne: 'https://skins.osuck.net/skins/1762?v=0',
   skinTwo: 'https://skins.osuck.net/skins/1464?v=0',
+  enjoyGame:
+    'https://image2url.com/images/1759205331642-b0f15abc-1355-44f6-a3fb-22e16aeabc6c.png',
+  rrtyui: 'https://www.youtube.com/watch?v=FWhwWUOm_Ck',
   romeroLab: 'https://www.romerolab.org/',
   kevinYang: 'https://kevinkyang.org/',
   matthewLentz: 'https://users.cs.duke.edu/~mlentz/',
