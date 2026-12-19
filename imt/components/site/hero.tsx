@@ -60,8 +60,8 @@ function ContactDetails() {
       // still fit the first line under the portrait.
       className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] p-2"
     >
-      {/* Set like the Experience group labels (RESEARCH, ENGINEERING). */}
-      <span className="mb-1 block text-sm uppercase leading-none tracking-[0.2em] text-muted-foreground">
+      {/* Tag-sized, so it sits under the links in the hierarchy. */}
+      <span className="mb-1 block text-[11px] uppercase leading-none tracking-[0.12em] text-muted-foreground">
         Contact
       </span>
       {/* One running list. 24px rows so each link is a comfortable tap

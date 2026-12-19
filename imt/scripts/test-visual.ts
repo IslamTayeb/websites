@@ -3523,16 +3523,9 @@ async function assertMobileHeroContactUnderStory(page: Page) {
   assert.equal(result.contactCardLabel, 'Contact');
   assert.equal(
     result.contactCardLabelStyle.label,
-    '14px 2.8px uppercase',
-    'contact card label should be set like the experience group labels'
+    '11px 1.32px uppercase',
+    'contact card label should be tag-sized, smaller than its 14px links'
   );
-  if (result.contactCardLabelStyle.groupExists) {
-    assert.equal(
-      result.contactCardLabelStyle.label,
-      result.contactCardLabelStyle.group,
-      'contact card label should match the experience group label type'
-    );
-  }
   assert.equal(
     `${result.contactCardBorderWidth} ${result.contactCardBorderStyle} ${result.contactCardRadius}`,
     '1px dotted 0px',
