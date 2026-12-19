@@ -16,7 +16,7 @@ export const profile = {
 
 export const heroParagraphs: TextSegment[][] = [
   [
-    { text: "I'm a researcher at " },
+    { text: 'I do research at ' },
     { text: 'LatchBio', href: profileLinks.latchBio },
     {
       text: ', working on making agents as good at science as they are at coding. I studied CS at ',
@@ -30,7 +30,7 @@ export const heroParagraphs: TextSegment[][] = [
     { text: 'Matthew Lentz', href: profileLinks.matthewLentz },
     { text: ', and ' },
     { text: 'Navid NaderiAlizadeh', href: profileLinks.navidNaderiAlizadeh },
-    { text: ". I'm also interested in systems and verifiers." },
+    { text: ". I'm also interested in computer systems and verifiers." },
   ],
   [
     {
