@@ -2259,8 +2259,8 @@ async function assertHome(page: Page) {
   );
   assert.equal(
     result.heroContactDetailsText,
-    'Email (copy)LinkedIn, GitHub, X, Scholar',
-    'hero contact list should give Email its own row, then the other links'
+    'Email (copy), LinkedIn, GitHub, X, Scholar',
+    'hero contact list should run the five links one after another'
   );
   assert.ok(
     result.heroHeaderContentGap >= 11 && result.heroHeaderContentGap <= 13,
@@ -3425,6 +3425,19 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     return {
       contactCardLabel:
         heroContactCard?.querySelector('span')?.textContent?.trim() ?? '',
+      contactCardLabelStyle: (() => {
+        const label = heroContactCard?.querySelector('span');
+        const style = label ? getComputedStyle(label) : null;
+        const group = document.querySelector<HTMLElement>(
+          '[data-testid="experience-group-label-name"]'
+        );
+        const groupStyle = group ? getComputedStyle(group) : null;
+        return {
+          label: `${style?.fontSize} ${style?.letterSpacing} ${style?.textTransform}`,
+          group: `${groupStyle?.fontSize} ${groupStyle?.letterSpacing} ${groupStyle?.textTransform}`,
+          groupExists: Boolean(group),
+        };
+      })(),
       contactCardBorderStyle: heroContactCardStyle?.borderTopStyle ?? '',
       contactCardBorderWidth: heroContactCardStyle?.borderTopWidth ?? '',
       contactCardRadius: heroContactCardStyle?.borderTopLeftRadius ?? '',
@@ -3497,6 +3510,18 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     `mobile contact should start without a hidden portrait gap: ${result.contactTopGap}`
   );
   assert.equal(result.contactCardLabel, 'Contact');
+  assert.equal(
+    result.contactCardLabelStyle.label,
+    '14px 2.8px uppercase',
+    'contact card label should be set like the experience group labels'
+  );
+  if (result.contactCardLabelStyle.groupExists) {
+    assert.equal(
+      result.contactCardLabelStyle.label,
+      result.contactCardLabelStyle.group,
+      'contact card label should match the experience group label type'
+    );
+  }
   assert.equal(
     `${result.contactCardBorderWidth} ${result.contactCardBorderStyle} ${result.contactCardRadius}`,
     '1px dotted 0px',

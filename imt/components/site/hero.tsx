@@ -1,5 +1,6 @@
 import { contactLinks } from '@/data/links';
 import { NEWS_ROW_LIMIT, newsItems } from '@/data/news';
+import { Fragment } from 'react';
 import { heroParagraphs, type TextSegment } from '@/data/profile';
 import { ExternalLink } from '@/components/primitives/external-link';
 import { RailItem, RailList } from '@/components/primitives/rail';
@@ -8,50 +9,53 @@ import { SectionHeader } from '@/components/primitives/section';
 // A tag at block scale: the dotted rule and tint of a Tag around the contact
 // links, so the block reads as its own entry instead of a caption.
 function ContactDetails() {
-  const [email, ...others] = contactLinks;
-
   return (
     <div
       data-testid="hero-contact-card"
-      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] px-2 py-1.5"
+      // 4px side padding: the desktop column is just wide enough for
+      // "Email (copy), LinkedIn," on the first line.
+      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] px-1 py-1.5"
     >
-      <span className="block text-[11px] uppercase leading-4 tracking-[0.12em] text-muted-foreground">
+      {/* Set like the Experience group labels (RESEARCH, ENGINEERING). */}
+      <span className="block text-sm uppercase leading-6 tracking-[0.2em] text-muted-foreground">
         Contact
       </span>
-      {/* 24px rows so each link is a comfortable tap target. Email keeps its
-          own row; the rest balance across the lines they need. */}
+      {/* One running list. 24px rows so each link is a comfortable tap
+          target; inline-block keeps a link and its comma together, and the
+          space between items can hang at a line end. */}
       <ul
         data-testid="hero-contact-details"
-        className="leading-6 text-foreground [text-wrap:balance]"
+        className="leading-6 text-foreground"
       >
-        <li>
-          {/* Copies the address (see the theme script); without JavaScript
-              it is a plain mailto link. */}
-          <ExternalLink
-            href={email.href}
-            section="r"
-            className="text-foreground"
-            data-copy-text={email.copy}
-          >
-            {email.label}{' '}
-            <span data-copy-label aria-live="polite">
-              (copy)
-            </span>
-          </ExternalLink>
-        </li>
-        {others.map((link, index) => (
-          <li key={link.label} className="inline-block">
-            <ExternalLink
-              href={link.href}
-              section="r"
-              className="text-foreground"
-            >
-              {link.label}
-            </ExternalLink>
-            {index < others.length - 1 ? (
-              <span className="mr-1">, </span>
-            ) : null}
-          </li>
+        {contactLinks.map((link, index) => (
+          <Fragment key={link.label}>
+            <li className="inline-block">
+              {link.copy ? (
+                // Copies the address (see the theme script); without
+                // JavaScript it is a plain mailto link.
+                <ExternalLink
+                  href={link.href}
+                  section="r"
+                  className="text-foreground"
+                  data-copy-text={link.copy}
+                >
+                  {link.label}{' '}
+                  <span data-copy-label aria-live="polite">
+                    (copy)
+                  </span>
+                </ExternalLink>
+              ) : (
+                <ExternalLink
+                  href={link.href}
+                  section="r"
+                  className="text-foreground"
+                >
+                  {link.label}
+                </ExternalLink>
+              )}
+              {index < contactLinks.length - 1 ? ',' : null}
+            </li>{' '}
+          </Fragment>
         ))}
       </ul>
     </div>
