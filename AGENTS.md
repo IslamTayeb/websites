@@ -126,6 +126,11 @@ Use meaningful commit messages that describe the why.
 - **Clickable states:** Every clickable control needs deliberate default,
   hover, active/pressed, disabled/unavailable, and keyboard-focus states. The
   theme toggle is the narrow exception: base and keyboard-focus states only.
+- **Hover on touch:** Hand-written `:hover` rules go inside
+  `@media (hover: hover)`, as Tailwind's `hover:` classes already do. A touch
+  screen keeps a tapped element hovered until the next tap elsewhere, so an
+  ungated hover color sticks. Touch feedback comes from `:active`, which
+  clears on release.
 - **One-line compact copy:** Descriptions, summaries, excerpts, compact rails,
   course details, and previews should be concise and constrained with explicit
   one-line CSS where needed.

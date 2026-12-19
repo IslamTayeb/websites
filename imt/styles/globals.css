@@ -343,18 +343,30 @@
     );
     box-shadow: inset 0 0 0 transparent;
   }
-  .royb-link.royb-link-highlight:hover,
-  .royb-link-hover-scope:hover .royb-link.royb-link-highlight,
+  /* Hover styles sit inside (hover: hover): a touch screen keeps the tapped
+     element "hovered" until the next tap elsewhere, so the color would stick.
+     Touch gets the pressed (:active) state instead, which clears on release. */
+  .royb-link.royb-link-highlight:active,
   .royb-link-hover-scope:active .royb-link.royb-link-highlight,
   .royb-link-hover-scope:focus-visible .royb-link.royb-link-highlight {
     box-shadow: inset 0 -0.42em 0 var(--link-hover-highlight);
     color: var(--section-color, var(--roy-b));
     text-decoration-line: none;
   }
-  .royb-link-hover-scope:hover .royb-link-hover-icon,
   .royb-link-hover-scope:active .royb-link-hover-icon,
   .royb-link-hover-scope:focus-visible .royb-link-hover-icon {
     color: var(--section-color, var(--roy-b));
+  }
+  @media (hover: hover) {
+    .royb-link.royb-link-highlight:hover,
+    .royb-link-hover-scope:hover .royb-link.royb-link-highlight {
+      box-shadow: inset 0 -0.42em 0 var(--link-hover-highlight);
+      color: var(--section-color, var(--roy-b));
+      text-decoration-line: none;
+    }
+    .royb-link-hover-scope:hover .royb-link-hover-icon {
+      color: var(--section-color, var(--roy-b));
+    }
   }
   /* The connector under the last role shown by default: dashed while older
      roles are hidden, solid once "show more..." is checked. */
@@ -383,10 +395,14 @@
     mask-repeat: repeat-x;
     mask-size: 6px 100%;
   }
-  .royb-link-hover-scope:hover .experience-index-leader,
   .royb-link-hover-scope:active .experience-index-leader,
   .royb-link-hover-scope:focus-visible .experience-index-leader {
     text-decoration-color: var(--section-color, var(--roy-b));
+  }
+  @media (hover: hover) {
+    .royb-link-hover-scope:hover .experience-index-leader {
+      text-decoration-color: var(--section-color, var(--roy-b));
+    }
   }
   .royb-link sub,
   .article-prose a sub {
@@ -399,61 +415,95 @@
   .publication-title-link {
     max-width: 100%;
   }
-  .rail-link-hover-accent-r:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target],
   .rail-link-hover-accent-r:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target] {
     color: var(--roy-r);
   }
-  .rail-link-hover-accent-r:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target]:not([data-rail-marker]),
+  @media (hover: hover) {
+    .rail-link-hover-accent-r:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target] {
+      color: var(--roy-r);
+    }
+  }
   .rail-link-hover-accent-r:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target]:not([data-rail-marker]) {
     background-color: var(--roy-r);
   }
-  .rail-link-hover-accent-o:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target],
+  @media (hover: hover) {
+    .rail-link-hover-accent-r:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target]:not([data-rail-marker]) {
+      background-color: var(--roy-r);
+    }
+  }
   .rail-link-hover-accent-o:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target] {
     color: var(--roy-o);
   }
-  .rail-link-hover-accent-o:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target]:not([data-rail-marker]),
+  @media (hover: hover) {
+    .rail-link-hover-accent-o:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target] {
+      color: var(--roy-o);
+    }
+  }
   .rail-link-hover-accent-o:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target]:not([data-rail-marker]) {
     background-color: var(--roy-o);
   }
-  .rail-link-hover-accent-y:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target],
+  @media (hover: hover) {
+    .rail-link-hover-accent-o:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target]:not([data-rail-marker]) {
+      background-color: var(--roy-o);
+    }
+  }
   .rail-link-hover-accent-y:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target] {
     color: var(--roy-y);
   }
-  .rail-link-hover-accent-y:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target]:not([data-rail-marker]),
+  @media (hover: hover) {
+    .rail-link-hover-accent-y:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target] {
+      color: var(--roy-y);
+    }
+  }
   .rail-link-hover-accent-y:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target]:not([data-rail-marker]) {
     background-color: var(--roy-y);
   }
-  .rail-link-hover-accent-b:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target],
+  @media (hover: hover) {
+    .rail-link-hover-accent-y:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target]:not([data-rail-marker]) {
+      background-color: var(--roy-y);
+    }
+  }
   .rail-link-hover-accent-b:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target] {
     color: var(--roy-b);
   }
-  .rail-link-hover-accent-b:has([data-rail-hover-source]:hover)
-    > [data-rail-hover-target]:not([data-rail-marker]),
+  @media (hover: hover) {
+    .rail-link-hover-accent-b:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target] {
+      color: var(--roy-b);
+    }
+  }
   .rail-link-hover-accent-b:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target]:not([data-rail-marker]) {
     background-color: var(--roy-b);
+  }
+  @media (hover: hover) {
+    .rail-link-hover-accent-b:has([data-rail-hover-source]:hover)
+      > [data-rail-hover-target]:not([data-rail-marker]) {
+      background-color: var(--roy-b);
+    }
   }
   .royb-link-plain {
     background-image: none;
     text-decoration-line: none;
   }
-  .royb-link-plain:hover {
-    color: var(--section-color, currentColor);
-    text-decoration-line: none;
+  @media (hover: hover) {
+    .royb-link-plain:hover {
+      color: var(--section-color, currentColor);
+      text-decoration-line: none;
+    }
   }
   .section-color-r {
     --section-color: var(--roy-r);
@@ -568,10 +618,17 @@
     text-decoration-skip-ink: auto;
     text-underline-offset: 0.1em;
   }
-  .article-prose a:hover {
+  .article-prose a:active {
     background-size: 100% 100%;
     color: var(--section-color, var(--roy-b));
     text-decoration-line: none;
+  }
+  @media (hover: hover) {
+    .article-prose a:hover {
+      background-size: 100% 100%;
+      color: var(--section-color, var(--roy-b));
+      text-decoration-line: none;
+    }
   }
   .article-prose blockquote {
     @apply border-l-2 border-roy-b pl-5 text-muted-foreground;
@@ -979,10 +1036,15 @@
     text-decoration-skip-ink: auto;
     text-underline-offset: 0.15em;
   }
-  .article-prose a:hover > code[class],
   .article-prose a:focus-visible > code[class] {
     text-decoration-line: none;
     filter: brightness(0.9);
+  }
+  @media (hover: hover) {
+    .article-prose a:hover > code[class] {
+      text-decoration-line: none;
+      filter: brightness(0.9);
+    }
   }
   .article-prose a:active > code[class] {
     text-decoration-line: none;

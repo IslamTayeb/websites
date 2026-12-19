@@ -3318,7 +3318,7 @@ type ExperienceGroupToggleHighlightResult = {
 
 async function readExperienceGroupToggleHighlight(
   page: Page,
-  stateSelector: ':hover' | ':active'
+  stateSelector: ':hover' | ':active' | ''
 ): Promise<ExperienceGroupToggleHighlightResult> {
   return page.evaluate((selector) => {
     const label = document.querySelector<HTMLElement>(
@@ -3408,6 +3408,87 @@ async function assertExperienceGroupLabelHoverHighlight(page: Page) {
     await readExperienceGroupToggleHighlight(page, ':hover'),
     'category leader hover'
   );
+  await page.mouse.move(0, 0);
+}
+
+// A touch screen leaves the tapped element matching :hover until the next tap
+// elsewhere. Hover colors must not apply there, or they stick after a tap.
+async function assertTouchHoverDoesNotStick(page: Page) {
+  assert.equal(
+    await page.evaluate(() => matchMedia('(hover: hover)').matches),
+    false,
+    'touch page should report no hover support'
+  );
+
+  const teachingToggle = page
+    .locator('[data-testid="experience-group-toggle"]', {
+      hasText: /Teaching/,
+    })
+    .first();
+  const before = await readExperienceGroupToggleHighlight(page, '');
+
+  await teachingToggle.locator('[data-testid="experience-group-label"]').tap();
+  // Park the pointer on the control, as a finished tap does on a phone.
+  await teachingToggle.hover();
+  assert.ok(
+    await teachingToggle.evaluate((element) => element.matches(':hover')),
+    'tapped experience group toggle should still match :hover'
+  );
+
+  const after = await readExperienceGroupToggleHighlight(page, ':hover');
+
+  assert.notEqual(before.color, before.orangeToken);
+  assert.equal(
+    after.color,
+    before.color,
+    'experience group label should not keep the hover color after a tap'
+  );
+  assert.equal(after.boxShadow, before.boxShadow);
+  assert.equal(after.decoration, before.decoration);
+  assert.equal(
+    after.leaderColor,
+    before.leaderColor,
+    'experience group leader should not keep the hover color after a tap'
+  );
+
+  const sources = [
+    ['wordmark', '[data-testid="wordmark"] a .royb-link-highlight'],
+    ['hero link', '[data-testid="hero-section"] a'],
+    ['writing title', '#writing [data-rail-hover-source]'],
+    ['publication title', '#publications [data-testid="publication-title"]'],
+    ['theme toggle', '[data-testid="theme-toggle"]'],
+  ] as const;
+
+  for (const [label, selector] of sources) {
+    const source = page.locator(selector).locator('visible=true').first();
+    const read = () =>
+      source.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const target = element
+          .closest('[class*="rail-link-hover-accent-"]')
+          ?.querySelector<HTMLElement>(':scope > [data-rail-hover-target]');
+        const targetStyle = target ? getComputedStyle(target) : null;
+
+        return {
+          color: style.color,
+          boxShadow: style.boxShadow,
+          decoration: style.textDecorationLine,
+          targetColor: targetStyle?.color ?? '',
+          targetBackground: targetStyle?.backgroundColor ?? '',
+        };
+      });
+
+    await page.mouse.move(0, 0);
+    const rest = await read();
+
+    await source.hover();
+    assert.deepEqual(
+      await read(),
+      rest,
+      `${label} should not change on touch-emulated hover`
+    );
+  }
+
   await page.mouse.move(0, 0);
 }
 
@@ -5517,6 +5598,15 @@ async function main() {
     await assertMobileFooterAlignment(mobile);
     await assertPostTagTypographyAndAlignment(mobile, 'mobile home');
     await screenshot(mobile, 'home-mobile');
+
+    const touch = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await touch.goto(baseUrl, { waitUntil: 'networkidle' });
+    await assertTouchHoverDoesNotStick(touch);
+    await touch.close();
 
     const narrowMobile = await browser.newPage({
       viewport: { width: 320, height: 844 },
