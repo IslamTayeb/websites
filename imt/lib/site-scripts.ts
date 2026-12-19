@@ -1,7 +1,13 @@
 // Inline scripts shared by every page. They run before the body is parsed
 // (theme) or right after it (pageview), and are the site's only client code.
+// Every page carries them inline, so they ship minified.
+import { transformSync } from 'esbuild';
 
-export const themeScript = `
+function minify(code: string) {
+  return transformSync(code, { minify: true, target: 'es2019' }).code.trim();
+}
+
+export const themeScript = minify(`
 (function () {
   // Turns on the hide-until-ready rules in the layout's inline style.
   document.documentElement.classList.add('js');
@@ -131,13 +137,11 @@ export const themeScript = `
     document.fonts.ready.then(reveal, reveal);
   });
 })();
-`;
+`);
 
-const endpoint = '/api/pageview';
-
-export const pageviewScript = `
+export const pageviewScript = minify(`
 (function () {
-  var endpoint = ${JSON.stringify(endpoint)};
+  var endpoint = '/api/pageview';
   var clientKey = 'site_visit_client_id';
   var sessionKey = 'site_visit_session_id';
   var lastPath = '';
@@ -275,7 +279,7 @@ export const pageviewScript = `
     start();
   }
 })();
-`;
+`);
 
 // Chrome and Edge prerender a site page as soon as its link is hovered
 // (eager: 10 ms on desktop since Chrome 143; on phones, shortly after the link

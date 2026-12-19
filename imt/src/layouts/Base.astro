@@ -18,12 +18,19 @@ interface Props {
 
 const { meta, active, preloadPortrait = false } = Astro.props;
 const { openGraph: og, twitter } = meta;
+const content = await Astro.slots.render('default');
+// Open Sans has no arrow; pages that render one also preload Plex's.
 const fonts = [
   openSansLatin.match(/url\((\/fonts\/[^)]+)\)/)![1],
-  '/static/fonts/ibm-plex-sans-arrow-400.woff2',
-  '/static/fonts/ibm-plex-sans-arrow-600.woff2',
-  '/static/fonts/ibm-plex-sans-arrow-700.woff2',
+  ...(content.includes('→')
+    ? [400, 600, 700].map((weight) => `/fonts/plex-arrow-${weight}.woff2`)
+    : []),
 ];
+// Until the theme script marks the page ready, paint nothing of the site, not
+// even its background, so the first frame is the finished page. Without
+// JavaScript there is no .js class and nothing hides.
+const gateStyle =
+  'html.js:not(.ready),html.js:not(.ready) body{background:none}html.js:not(.ready) body{visibility:hidden}';
 const pageviewsEnabled =
   (process.env.PUBLIC_SITE_VISIT_EVENTS ??
     process.env.NEXT_PUBLIC_SITE_VISIT_EVENTS) === 'true' ||
@@ -44,18 +51,7 @@ const pageviewsEnabled =
       )
     }
     <script is:inline set:html={themeScript} />
-    <style is:inline>
-      /* Until the theme script marks the page ready, paint nothing of the
-         site, not even its background, so the first frame is the finished
-         page. Without JavaScript there is no .js class and nothing hides. */
-      html.js:not(.ready),
-      html.js:not(.ready) body {
-        background: none;
-      }
-      html.js:not(.ready) body {
-        visibility: hidden;
-      }
-    </style>
+    <style is:inline set:html={gateStyle} />
     <meta name="theme-color" content="#d5d1c7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
@@ -90,7 +86,7 @@ const pageviewsEnabled =
   <body class="font-sans text-foreground antialiased">
     <div data-testid="site-page" class="site-page flex flex-col px-5">
       <SiteHeader active={active} />
-      <main class="flex flex-1 flex-col"><slot /></main>
+      <main class="flex flex-1 flex-col"><Fragment set:html={content} /></main>
       <SiteFooter />
     </div>
     <script is:inline type="speculationrules" set:html={speculationRules} />

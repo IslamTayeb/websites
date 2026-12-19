@@ -15,36 +15,21 @@ import {
   roybLinkClassName,
   RoybLinkText,
 } from '@/components/primitives/royb-link';
-import { BorderedPanel, Section } from '@/components/primitives/section';
+import { Section } from '@/components/primitives/section';
 import { cn } from '@/lib/utils';
 
-type DescriptionSegment =
-  | {
-      type: 'text';
-      text: string;
-    }
-  | {
-      type: 'link';
-      text: string;
-      href: string;
-    };
+type Role = ExperienceGroup['roles'][number];
+type DescriptionSegment = { text: string; href?: string };
 
-function AdvisorLabel({
-  role,
-  boxed,
-}: {
-  role: ExperienceGroup['roles'][number];
-  boxed: boolean;
-}) {
-  if (!role.piName) {
-    return null;
-  }
+const advisorTextClassName =
+  'reading-copy text-base font-normal leading-tight text-muted-foreground';
+const advisorHoverClassName =
+  'group-hover/experience-title:text-roy-o group-focus-visible/experience-title:text-roy-o';
 
+function AdvisorLabel({ role }: { role: Role }) {
   const className = cn(
-    'reading-copy text-base font-normal leading-tight text-muted-foreground',
-    role.href &&
-      'group-hover/experience-title:text-roy-o group-focus-visible/experience-title:text-roy-o',
-    boxed && 'inline-block border border-border px-1'
+    advisorTextClassName,
+    role.href && advisorHoverClassName
   );
 
   if (role.piHref && !role.href) {
@@ -54,7 +39,6 @@ function AdvisorLabel({
         section="o"
         className={className}
         data-testid="advisor-label"
-        data-boxed={boxed ? 'true' : undefined}
       >
         {role.piName}
       </ExternalLink>
@@ -62,21 +46,11 @@ function AdvisorLabel({
   }
 
   return (
-    <span
-      className={className}
-      data-testid="advisor-label"
-      data-boxed={boxed ? 'true' : undefined}
-    >
+    <span className={className} data-testid="advisor-label">
       {role.piName}
     </span>
   );
 }
-
-const advisorTextClassName =
-  'reading-copy text-base font-normal leading-tight text-muted-foreground';
-
-const advisorHoverClassName =
-  'group-hover/experience-title:text-roy-o group-focus-visible/experience-title:text-roy-o';
 
 // A co-advised title line. The organization and the first advisor form the
 // row's title link, like a single-advisor row; each further advisor is its own
@@ -84,16 +58,13 @@ const advisorHoverClassName =
 function CoAdvisedTitle({
   org,
   advisors,
-  boxed,
   railHoverSource,
 }: {
   org: string;
-  advisors: NonNullable<ExperienceGroup['roles'][number]['advisors']>;
-  boxed: boolean;
+  advisors: NonNullable<Role['advisors']>;
   railHoverSource: boolean;
 }) {
   const [lead, ...others] = advisors;
-  const boxedClassName = boxed && 'inline-block border border-border px-1';
   // The affiliation belongs to the advisor's link, so it is underlined with
   // the name.
   const label = (advisor: (typeof advisors)[number]) =>
@@ -115,13 +86,8 @@ function CoAdvisedTitle({
       >
         {org}{' '}
         <span
-          className={cn(
-            advisorTextClassName,
-            advisorHoverClassName,
-            boxedClassName
-          )}
+          className={cn(advisorTextClassName, advisorHoverClassName)}
           data-testid="advisor-label"
-          data-boxed={boxed ? 'true' : undefined}
         >
           {label(lead)}
         </span>
@@ -132,9 +98,8 @@ function CoAdvisedTitle({
           <ExternalLink
             href={advisor.href}
             section="o"
-            className={cn(advisorTextClassName, boxedClassName)}
+            className={advisorTextClassName}
             data-testid="advisor-label"
-            data-boxed={boxed ? 'true' : undefined}
           >
             {label(advisor)}
           </ExternalLink>
@@ -144,56 +109,71 @@ function CoAdvisedTitle({
   );
 }
 
-function RailGroup({
-  group,
-  boxedAdvisorLabels,
+function LinkedDescription({
+  text,
+  links,
 }: {
-  group: ExperienceGroup;
-  boxedAdvisorLabels: boolean;
+  text: string;
+  links?: Role['descLinks'];
 }) {
+  if (!links?.length) {
+    return <RichText text={text} />;
+  }
+
+  // Split the text around the first occurrence of each link's text.
+  const segments = links.reduce<DescriptionSegment[]>(
+    (currentSegments, link) =>
+      currentSegments.flatMap((segment) => {
+        if (segment.href || !segment.text.includes(link.text)) {
+          return [segment];
+        }
+
+        const [before, ...afterParts] = segment.text.split(link.text);
+        const after = afterParts.join(link.text);
+
+        return [
+          ...(before ? [{ text: before }] : []),
+          link,
+          ...(after ? [{ text: after }] : []),
+        ];
+      }),
+    [{ text }]
+  );
+
+  return segments.map((segment, index) =>
+    segment.href ? (
+      <ExternalLink key={index} href={segment.href} section="o">
+        {segment.text}
+      </ExternalLink>
+    ) : (
+      <span key={index}>
+        <RichText text={segment.text} />
+      </span>
+    )
+  );
+}
+
+function RailGroup({ group }: { group: ExperienceGroup }) {
   const roles = group.roles;
   // Roles past `visibleCount` stay in the page but hidden until the
   // "show more..." checkbox is checked, so the group needs no page script.
   const visibleCount = group.visibleCount ?? roles.length;
   const hasHidden = roles.length > visibleCount;
   const markerHeights = roles.map((role) =>
-    role.orgKey ? orgMarkBalancedHeight(role.orgKey, 12) : undefined
+    orgMarkBalancedHeight(role.orgKey, 12)
   );
 
   return (
     <RailList className={hasHidden ? 'group/experience-more' : undefined}>
       {roles.map((role, index) => {
-        const state = role.state ?? (role.incoming ? 'incoming' : 'ended');
-        // Org marks take the dot's colors as text color; present and incoming
-        // are both solid orange, ended is the neutral dot color.
-        const dotClassName = role.orgKey
-          ? state === 'ended'
-            ? 'text-foreground/75'
-            : 'text-roy-o'
-          : state === 'incoming'
-            ? 'border border-roy-o bg-background'
-            : state === 'present'
-              ? 'bg-roy-o'
-              : 'bg-foreground/75';
-        const markerHeight = markerHeights[index];
-        const marker = role.orgKey ? (
-          <OrgMark
-            org={role.orgKey}
-            size={markerHeight}
-            fit="height"
-            className="block max-w-none shrink-0"
-          />
-        ) : undefined;
+        const ended = role.state === 'ended';
         const titleContent: ReactNode = role.piName ? (
           <>
-            {role.org} <AdvisorLabel role={role} boxed={boxedAdvisorLabels} />
+            {role.org} <AdvisorLabel role={role} />
           </>
         ) : (
           role.org
         );
-        // The last row trails off dashed, like the publications and writing
-        // rails, instead of stopping at its mark.
-        const connector = index < roles.length - 1 ? 'solid' : 'dashed';
         const isHiddenRole = hasHidden && index >= visibleCount;
         // The last role shown by default trails off dashed toward
         // "show more...", and turns solid once the older roles follow it.
@@ -201,29 +181,33 @@ function RailGroup({
 
         return (
           <RailItem
-            key={`${group.kind}-${role.org}-${role.piName ?? role.org}-${role.date}`}
-            dotClassName={dotClassName}
-            marker={marker}
-            markerHeight={markerHeight}
+            key={`${role.org}-${role.piName ?? ''}-${role.date}`}
+            // Org marks take the dot's colors as text color; present and
+            // incoming are both solid orange, ended is the neutral dot color.
+            dotClassName={ended ? 'text-foreground/75' : 'text-roy-o'}
+            marker={
+              <OrgMark
+                org={role.orgKey}
+                height={markerHeights[index]}
+                className="block max-w-none shrink-0"
+              />
+            }
+            markerHeight={markerHeights[index]}
             nextMarkerHeight={markerHeights[index + 1]}
-            hoverAccent={state === 'ended' ? 'o' : undefined}
-            incoming={role.incoming}
-            state={state}
+            hoverAccent={ended ? 'o' : undefined}
+            state={role.state}
             title={
               role.advisors?.length ? (
                 <CoAdvisedTitle
                   org={role.org}
                   advisors={role.advisors}
-                  boxed={boxedAdvisorLabels}
-                  railHoverSource={state === 'ended'}
+                  railHoverSource={ended}
                 />
               ) : role.href ? (
                 <ExternalLink
                   href={role.href}
                   section="o"
-                  data-rail-hover-source={
-                    state === 'ended' ? 'true' : undefined
-                  }
+                  data-rail-hover-source={ended ? 'true' : undefined}
                   data-testid="experience-title-run"
                   className="group/experience-title whitespace-break-spaces text-foreground"
                 >
@@ -240,15 +224,7 @@ function RailGroup({
             }
             meta={role.date}
             description={
-              role.descLinks?.length ? (
-                <LinkedDescription
-                  text={role.desc}
-                  links={role.descLinks}
-                  section="o"
-                />
-              ) : (
-                <RichText text={role.desc} />
-              )
+              <LinkedDescription text={role.desc} links={role.descLinks} />
             }
             wrapDescription
             descriptionLines={role.descLines?.map((line) => (
@@ -263,18 +239,12 @@ function RailGroup({
                     </em>{' '}
                   </>
                 ) : null}
-                {line.links?.length ? (
-                  <LinkedDescription
-                    text={line.text}
-                    links={line.links}
-                    section="o"
-                  />
-                ) : (
-                  <RichText text={line.text} />
-                )}
+                <LinkedDescription text={line.text} links={line.links} />
               </span>
             ))}
-            connector={connector}
+            // The last row trails off dashed, like the publications and
+            // writing rails, instead of stopping at its mark.
+            connector={index < roles.length - 1 ? 'solid' : 'dashed'}
             connectorClassName={isMoreEdge ? 'experience-more-edge' : undefined}
             className={
               isHiddenRole
@@ -307,59 +277,6 @@ function RailGroup({
   );
 }
 
-function LinkedDescription({
-  text,
-  links,
-  section,
-}: {
-  text: string;
-  links: NonNullable<ExperienceGroup['roles'][number]['descLinks']>;
-  section: 'o' | 'y';
-}) {
-  const renderStaticText = (value: string) => {
-    return value;
-  };
-
-  const segments = links.reduce<DescriptionSegment[]>(
-    (currentSegments, link) =>
-      currentSegments.flatMap((segment) => {
-        if (segment.type === 'link' || !segment.text.includes(link.text)) {
-          return [segment];
-        }
-
-        const [before, ...afterParts] = segment.text.split(link.text);
-        const after = afterParts.join(link.text);
-
-        return [
-          ...(before ? [{ type: 'text' as const, text: before }] : []),
-          { type: 'link' as const, text: link.text, href: link.href },
-          ...(after ? [{ type: 'text' as const, text: after }] : []),
-        ];
-      }),
-    [{ type: 'text', text }]
-  );
-
-  return (
-    <>
-      {segments.map((segment, index) =>
-        segment.type === 'link' ? (
-          <ExternalLink
-            key={`${segment.text}-${index}`}
-            href={segment.href}
-            section={section}
-          >
-            {segment.text}
-          </ExternalLink>
-        ) : (
-          <span key={`text-${index}`}>
-            <RichText text={renderStaticText(segment.text)} />
-          </span>
-        )
-      )}
-    </>
-  );
-}
-
 function FilledDisclosureArrow() {
   return (
     <span
@@ -373,29 +290,22 @@ function FilledDisclosureArrow() {
   );
 }
 
-function experienceGroupLabel(kind: ExperienceGroup['kind']) {
-  if (kind === 'open-source') return 'Open Source';
-
-  return kind[0].toUpperCase() + kind.slice(1);
-}
-
 // A native <details>, so groups open and close without any page script.
 function RailGroupBlock({
   group,
-  open,
   isLast,
-  boxedAdvisorLabels,
 }: {
   group: ExperienceGroup;
-  open: boolean;
   isLast: boolean;
-  boxedAdvisorLabels: boolean;
 }) {
-  const label = experienceGroupLabel(group.kind);
+  const label =
+    group.kind === 'open-source'
+      ? 'Open Source'
+      : group.kind[0].toUpperCase() + group.kind.slice(1);
 
   return (
     <details
-      open={open}
+      open={group.kind === 'research'}
       data-testid="experience-group"
       data-group={group.kind}
       className="group/experience-group mb-0.5 flex flex-col last-of-type:mb-0 open:mb-2.5 open:last-of-type:mb-0"
@@ -431,16 +341,12 @@ function RailGroupBlock({
           {'\u00a0'.repeat(100)}
         </span>
       </summary>
-      <RailGroup group={group} boxedAdvisorLabels={boxedAdvisorLabels} />
+      <RailGroup group={group} />
     </details>
   );
 }
 
-export function Experience({
-  boxedAdvisorLabels = false,
-}: {
-  boxedAdvisorLabels?: boolean;
-} = {}) {
+export function Experience() {
   return (
     <Section
       id="experience"
@@ -449,19 +355,15 @@ export function Experience({
       accent="text-roy-o"
       divided
     >
-      <BorderedPanel>
-        <div className="flex w-full flex-col">
-          {experienceGroups.map((group, index) => (
-            <RailGroupBlock
-              key={group.kind}
-              group={group}
-              open={group.kind === 'research'}
-              isLast={index === experienceGroups.length - 1}
-              boxedAdvisorLabels={boxedAdvisorLabels}
-            />
-          ))}
-        </div>
-      </BorderedPanel>
+      <div className="flex w-full flex-col">
+        {experienceGroups.map((group, index) => (
+          <RailGroupBlock
+            key={group.kind}
+            group={group}
+            isLast={index === experienceGroups.length - 1}
+          />
+        ))}
+      </div>
     </Section>
   );
 }

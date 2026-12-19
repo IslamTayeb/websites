@@ -7,20 +7,17 @@ export type RoybLinkVariant = 'highlight' | 'plain';
 export function roybLinkClassName({
   section = 'b',
   variant = 'highlight',
-  external = false,
   className,
 }: {
   section?: RoybSection;
   variant?: RoybLinkVariant;
-  external?: boolean;
   className?: string;
 }) {
   return cn(
     variant === 'highlight'
-      ? 'royb-link royb-link-highlight royb-link-fragment'
+      ? 'royb-link royb-link-highlight'
       : 'royb-link-plain',
     `section-color-${section}`,
-    external && 'external-link',
     className
   );
 }

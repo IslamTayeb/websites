@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trims Google's Open Sans latin file (fonts/) to the characters the built
+"""Trims Google's Open Sans latin file (next to this script) to the characters the built
 site renders and to the weights it uses (400-700), cutting it from 43 KB to
 about 17 KB.
 
@@ -28,7 +28,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 root = Path(__file__).resolve().parent.parent
-source = root / 'fonts' / 'open-sans-latin.woff2'
+source = root / 'scripts' / 'open-sans-latin.woff2'
 css_path = root / 'styles' / 'open-sans-latin.css'
 # Lightest and heaviest weights the site sets in Open Sans.
 WEIGHTS = (400, 700)

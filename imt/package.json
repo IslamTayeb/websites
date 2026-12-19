@@ -44,14 +44,17 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "browserslist": "^4.29.3",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.4",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "lightningcss": "^1.33.0",
     "prettier": "^3.6.2",
     "sharp": "^0.34.5",
     "tsx": "^4.21.0",
     "typescript": "5.7.3",
     "typescript-eslint": "^8.71.2"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "trailingComma": "es5"
   }
 }

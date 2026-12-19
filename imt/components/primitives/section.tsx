@@ -7,9 +7,8 @@ export function Section({
   id,
   index,
   title,
-  accent = 'text-roy-o',
-  headingLevel = 'h2',
-  headerExtra,
+  accent,
+  headingLevel,
   divided = false,
   children,
   className,
@@ -17,9 +16,8 @@ export function Section({
   id: string;
   index: string;
   title: string;
-  accent?: string;
+  accent: string;
   headingLevel?: SectionHeadingLevel;
-  headerExtra?: ReactNode;
   divided?: boolean;
   children: ReactNode;
   className?: string;
@@ -39,7 +37,6 @@ export function Section({
         title={title}
         accent={accent}
         headingLevel={headingLevel}
-        extra={headerExtra}
       />
       {children}
     </section>
@@ -49,28 +46,17 @@ export function Section({
 export function SectionHeader({
   index,
   title,
-  accent = 'text-roy-o',
-  headingLevel = 'h2',
-  extra,
+  accent,
+  headingLevel: Heading = 'h2',
 }: {
   index: string;
   title: string;
-  accent?: string;
+  accent: string;
   headingLevel?: SectionHeadingLevel;
-  extra?: ReactNode;
 }) {
-  const Heading = headingLevel;
-
   return (
     <header className="mb-3 flex flex-col gap-1">
-      <div
-        className={cn(
-          'grid items-baseline',
-          extra
-            ? 'grid-cols-[var(--rail-gutter)_minmax(0,1fr)_auto]'
-            : 'grid-cols-[var(--rail-gutter)_minmax(0,1fr)]'
-        )}
-      >
+      <div className="grid grid-cols-[var(--rail-gutter)_minmax(0,1fr)] items-baseline">
         <span
           className={cn(
             'inline-block w-[14px] font-mono text-base font-bold',
@@ -87,16 +73,7 @@ export function SectionHeader({
         >
           {title}
         </Heading>
-        {extra ? <div className="min-w-0 self-center">{extra}</div> : null}
       </div>
     </header>
-  );
-}
-
-export function BorderedPanel({ children }: { children: ReactNode }) {
-  return (
-    <div data-testid="bordered-panel" className="bg-background p-0">
-      {children}
-    </div>
   );
 }

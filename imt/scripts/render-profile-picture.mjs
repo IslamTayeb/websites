@@ -177,14 +177,11 @@ async function main() {
       channels: 4,
     },
   });
-  const png = await image.png().toBuffer();
-  const webp = await image.webp({ lossless: true }).toBuffer();
-  const pngPath = path.join(projectRoot, 'public', 'hero-portrait.png');
+  const webp = await image.webp({ lossless: true, effort: 6 }).toBuffer();
   const webpPath = path.join(projectRoot, 'public', 'me.webp');
 
-  await Promise.all([writeFile(pngPath, png), writeFile(webpPath, webp)]);
+  await writeFile(webpPath, webp);
 
-  console.log(`wrote ${path.relative(projectRoot, pngPath)}`);
   console.log(`wrote ${path.relative(projectRoot, webpPath)}`);
 }
 

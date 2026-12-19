@@ -28,7 +28,7 @@ export const appConfigPath = path.resolve(libRoot, '..', 'vercel.json');
  *
  * @returns {{ slug: string, previousSlugs: string[] }[]}
  */
-export function postSlugRecords() {
+function postSlugRecords() {
   const records = readdirSync(postsRoot)
     .filter((file) => file.endsWith('.json'))
     .map((file) => {
@@ -69,7 +69,7 @@ export function postSlugRecords() {
  *
  * @returns {[string, string][]} `[source, destination]` pairs
  */
-export function renamedPostRedirectPairs() {
+function renamedPostRedirectPairs() {
   return postSlugRecords().flatMap(({ slug, previousSlugs }) =>
     previousSlugs.map((previousSlug) => [
       `/blog/${previousSlug}`,

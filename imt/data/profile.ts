@@ -3,7 +3,6 @@ import { profileLinks } from './links';
 export type TextSegment = {
   text: string;
   href?: string;
-  external?: boolean;
 };
 
 export const profile = {

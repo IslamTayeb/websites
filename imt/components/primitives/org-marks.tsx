@@ -14,7 +14,6 @@ export type OrgKey =
   | 'latch';
 
 type OrgMarkDef = {
-  label: string;
   box: [number, number, number, number];
   // Filled area in 16x16 box units, measured from a raster of the paths.
   ink: number;
@@ -27,7 +26,6 @@ type OrgMarkDef = {
 const orgMarks: Record<OrgKey, OrgMarkDef> = {
   // Duke Athletics "D" (Wikimedia Commons, Duke_Athletics_logo.svg)
   duke: {
-    label: 'Duke University',
     box: [0.0, 0.88, 16.0, 14.24],
     ink: 152.2,
     weight: 1.1,
@@ -38,7 +36,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   // Emblem cropped from kfupm.edu.sa/images/default-source/default-album/kfupm_logo_en.svg,
   // with the sixteen window cutouts merged into one tower opening so it reads at 12px
   kfupm: {
-    label: 'KFUPM',
     box: [0.52, 0.0, 14.95, 16.0],
     ink: 130.0,
     weight: 1.08,
@@ -48,7 +45,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   },
   // Simple Icons "ycombinator"
   yc: {
-    label: 'Y Combinator',
     box: [0.0, 0.0, 16.0, 16.0],
     ink: 241.4,
     paths: [
@@ -57,7 +53,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   },
   // Traced from the Soff logo PNG on ycombinator.com/companies/soff (black on white)
   soff: {
-    label: 'Soff',
     box: [-0.0, 3.14, 16.0, 9.72],
     ink: 64.1,
     weight: 0.85,
@@ -68,7 +63,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   // Leaf-and-D cropped from the wordmark at dukeimpact.com/diig-logo.png, traced
   // with the leaf veins filled and strokes thickened so it reads at 12px
   diig: {
-    label: 'Duke Impact Investing Group',
     box: [0, 3.11, 16, 9.78],
     ink: 79,
     weight: 0.85,
@@ -79,7 +73,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   // Solid horned bulb and one merged base block from dihi.org/wp-content/uploads/2020/02/DIHI-Logo-RGB.svg,
   // without the tail or wordmark so it reads at 12px
   dihi: {
-    label: 'Duke Institute for Health Innovation',
     box: [2.85, 0.0, 10.3, 16.0],
     ink: 103.6,
     paths: [
@@ -89,7 +82,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   },
   // Raycast's own logo (raycast.com header SVG, same as Simple Icons "raycast")
   raycast: {
-    label: 'Raycast',
     box: [0.0, 0.0, 16.0, 16.0],
     ink: 77.5,
     weight: 1.05,
@@ -99,7 +91,6 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   },
   // LatchBio's site icon (latch.bio/icon.svg), without the rounded tile
   latch: {
-    label: 'LatchBio',
     box: [2.87, 0.0, 10.26, 16.0],
     ink: 79.9,
     paths: [
@@ -108,61 +99,37 @@ const orgMarks: Record<OrgKey, OrgMarkDef> = {
   },
 };
 
-export const orgKeys = Object.keys(orgMarks) as OrgKey[];
-
-// Ink area of a mark rendered `height` px tall with its natural width.
-function inkAtHeight(org: OrgKey, height: number) {
+// Height in px that moves a mark halfway toward the ink area of the plain
+// square rail dot of side `dotSize`, so sparse marks grow and dense ones
+// shrink without every mark carrying exactly the dot's filled area.
+export function orgMarkBalancedHeight(org: OrgKey, dotSize: number) {
   const mark = orgMarks[org];
-  const scale = height / mark.box[3];
-
-  return mark.ink * scale * scale;
-}
-
-// Height that moves this mark toward the ink area of the plain square rail
-// dot of side `dotSize`. `strength` 1 makes every mark carry exactly the dot's
-// filled area; 0.5 goes halfway there, so sparse marks grow less.
-export function orgMarkBalancedHeight(
-  org: OrgKey,
-  dotSize: number,
-  strength = 0.5,
-  bounds?: [number, number]
-) {
-  const target = dotSize * dotSize;
+  // Ink area of the mark rendered `dotSize` px tall with its natural width.
+  const scale = dotSize / mark.box[3];
+  const ink = mark.ink * scale * scale;
   const height =
-    dotSize *
-    Math.pow(target / inkAtHeight(org, dotSize), 0.5 * strength) *
-    (orgMarks[org].weight ?? 1);
-  const clamped = bounds
-    ? Math.min(bounds[1], Math.max(bounds[0], height))
-    : height;
+    dotSize * Math.pow((dotSize * dotSize) / ink, 0.25) * (mark.weight ?? 1);
 
-  return Math.round(clamped * 100) / 100;
+  return Math.round(height * 100) / 100;
 }
 
+// Renders a mark `height` px tall; the width follows its aspect ratio.
 export function OrgMark({
   org,
-  size = 16,
-  fit = 'contain',
+  height,
   className,
 }: {
   org: OrgKey;
-  size?: number;
-  // `contain` fits the mark in a `size` square; `height` makes `size` the
-  // height and lets the width follow the mark's aspect ratio.
-  fit?: 'contain' | 'height';
+  height: number;
   className?: string;
 }) {
   const mark = orgMarks[org];
   const [, , boxWidth, boxHeight] = mark.box;
-  const width =
-    fit === 'height'
-      ? Math.round(((size * boxWidth) / boxHeight) * 100) / 100
-      : size;
 
   return (
     <svg
-      width={width}
-      height={size}
+      width={Math.round(((height * boxWidth) / boxHeight) * 100) / 100}
+      height={height}
       viewBox={mark.box.join(' ')}
       fill="currentColor"
       aria-hidden

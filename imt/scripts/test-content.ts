@@ -52,11 +52,6 @@ function assertRenderedExternalLinks(postSlug: string, html: string) {
       /rel="[^"]*\bexternal\b[^"]*"/,
       `${postSlug} external link is missing rel external`
     );
-    assert.match(
-      attrs,
-      /class="[^"]*\bexternal-link\b[^"]*"/,
-      `${postSlug} external link is missing external-link class`
-    );
     for (const className of [
       'royb-link',
       'royb-link-highlight',
@@ -685,8 +680,8 @@ async function main() {
       );
       assert.match(
         post.html,
-        /class="article-code-block article-code-block-blue highlight" data-code-theme="blue"/,
-        'code blocks should render through the default blue code-block primitive'
+        /class="article-code-block highlight"/,
+        'code blocks should render through the shared code-block primitive'
       );
       assert.match(post.html, /class="hljs-keyword"/);
       assert.match(
@@ -713,7 +708,7 @@ async function main() {
       );
       assert.match(
         post.html,
-        /class="article-code-block article-code-block-blue highlight"/,
+        /class="article-code-block highlight"/,
         'Harmonia code blocks should use the shared code block primitive'
       );
     }

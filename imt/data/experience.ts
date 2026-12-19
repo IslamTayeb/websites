@@ -21,7 +21,7 @@ type Advisor = {
 
 type ExperienceRole = {
   org: string;
-  orgKey?: OrgKey;
+  orgKey: OrgKey;
   piName?: string;
   piHref?: string;
   // Two or more advisors, each linked on their own name; the organization
@@ -33,8 +33,7 @@ type ExperienceRole = {
   // Extra rows rendered under `desc`, each on its own one-line row.
   descLines?: DescriptionLine[];
   href?: string;
-  incoming?: boolean;
-  state?: 'present' | 'ended' | 'incoming';
+  state: 'present' | 'ended' | 'incoming';
 };
 
 export type ExperienceGroup = {
@@ -57,7 +56,6 @@ export const experienceGroups: ExperienceGroup[] = [
         piName: 'Christian Dallago',
         date: 'Incoming Aug 2026',
         href: 'https://machine.learning.bio/',
-        incoming: true,
         state: 'incoming',
         desc: 'GPU acceleration of protein search',
       },
@@ -67,7 +65,6 @@ export const experienceGroups: ExperienceGroup[] = [
         orgKey: 'latch',
         date: 'Incoming Jan 2027',
         href: 'https://latch.bio/',
-        incoming: true,
         state: 'incoming',
         desc: 'Making frontier models better at chemistry',
       },

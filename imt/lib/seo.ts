@@ -154,7 +154,7 @@ export function buildBlogPostingJsonLd(post: BlogPost) {
   };
 }
 
-export function sitemapUrls(listedPosts: BlogPost[]) {
+function sitemapUrls(listedPosts: BlogPost[]) {
   return [
     absoluteSiteUrl('/'),
     absoluteSiteUrl('/blog'),

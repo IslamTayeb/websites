@@ -2,13 +2,10 @@ import hljs from 'highlight.js';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 import { escapeHtml, escapeRegExp, stripTags } from './html';
-import { filenameFromUrl, mediaBaseUrl, mediaUrl } from './media';
-import { slugify } from './slug';
 import { formatDate } from './date';
-import { codeBlockHtml } from './code-block';
 import type { PostManifest } from './manifest';
 
-export type Heading = {
+type Heading = {
   id: string;
   level: number;
   text: string;
@@ -18,31 +15,35 @@ type MarkdownEnv = {
   headings: Heading[];
 };
 
-const articleLinkClasses = [
-  'royb-link',
-  'royb-link-highlight',
-  'royb-link-fragment',
-  'section-color-b',
-];
-const articleExternalLinkClasses = [...articleLinkClasses, 'external-link'];
-const articleLinkClassName = articleLinkClasses.join(' ');
-const articleExternalLinkClassName = articleExternalLinkClasses.join(' ');
+// The ROYB link classes that React links get from ExternalLink.
+const articleLinkClassName = 'royb-link royb-link-highlight section-color-b';
+// Posts written in the Obsidian vault point at media by its GitHub raw URL.
+const mediaBaseUrl =
+  'https://raw.githubusercontent.com/islamtayeb/obsidian-files/main/';
+
+function mediaUrl(filename: string) {
+  return `${mediaBaseUrl}${encodeURIComponent(filename).replaceAll('%2F', '/')}`;
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function codeBlockHtml(highlighted: string, lang: string) {
+  return `<div class="article-code-block highlight"><pre><code class="hljs language-${escapeHtml(lang)}">${highlighted}</code></pre></div>\n`;
+}
+
 const unframedArticleImageSrcs = new Map<string, Set<string>>([
   [
     'ricing-macos-for-fun',
     new Set(['/static/media/pasted-image-20251003215923.webp']),
   ],
 ]);
-
-function mergeClasses(className: string, requiredClasses: string[]) {
-  return Array.from(
-    new Set(
-      [...className.split(/\s+/), ...requiredClasses]
-        .map((item) => item.trim())
-        .filter(Boolean)
-    )
-  ).join(' ');
-}
 
 function imageSrcFromHtml(imageHtml: string) {
   return imageHtml.match(/\ssrc=(["'])(.*?)\1/i)?.[2] ?? '';
@@ -122,7 +123,7 @@ function normalizeFootnoteOrder(markdown: string) {
 
   const remap = new Map(orderedIds.map((id, index) => [id, String(index + 1)]));
 
-  return markdown.replace(/\[\^([^\]]+)\]/g, (match, id: string) => {
+  return markdown.replace(/\[\^([^\]]+)\]/g, (_match, id: string) => {
     return `[^${remap.get(id) ?? id}]`;
   });
 }
@@ -147,9 +148,7 @@ function prepareMarkdown(markdown: string, manifest: PostManifest) {
     );
   }
 
-  prepared = prepared
-    .replace(/<div class="toc">[\s\S]*?\n(?=##\s+)/, '%%GENERATED_TOC%%\n\n')
-    .replace(/^## Index[ \t]*$/m, '%%GENERATED_TOC%%');
+  prepared = prepared.replace(/^## Index[ \t]*$/m, '%%GENERATED_TOC%%');
 
   for (const insert of manifest.videoInserts) {
     const targetHeading = headingTextForId(prepared, insert.beforeHeadingId);
@@ -199,7 +198,7 @@ function buildToc(
           (subsection) =>
             `<a href="#${escapeHtml(
               subsection.id
-            )}" class="toc-link ${articleLinkClassName}">${escapeHtml(
+            )}" class="${articleLinkClassName}">${escapeHtml(
               tocLabel(subsection)
             )}</a>`
         )
@@ -208,7 +207,7 @@ function buildToc(
 
       return `<div class="toc-section"><span class="toc-num">${index}</span><a href="#${escapeHtml(
         section.id
-      )}" class="toc-link ${articleLinkClassName}">${escapeHtml(tocLabel(section))}</a>${subs}</div>`;
+      )}" class="${articleLinkClassName}">${escapeHtml(tocLabel(section))}</a>${subs}</div>`;
     })
     .join('');
 
@@ -225,7 +224,7 @@ function buildToc(
     metaItems.push(
       `<div class="toc-meta-row"><span>Code</span><span><a href="${escapeHtml(
         manifest.codeLink.href
-      )}" class="toc-link ${articleExternalLinkClassName}">${escapeHtml(manifest.codeLink.label)}</a></span></div>`
+      )}" class="${articleLinkClassName}">${escapeHtml(manifest.codeLink.label)}</a></span></div>`
     );
   }
 
@@ -251,7 +250,7 @@ function mediaHtml(manifest: PostManifest, filename: string) {
 function normalizeExternalAnchors(html: string) {
   return html.replace(
     /<a\b([^>]*\bhref="https?:\/\/[^"]+"[^>]*)>/g,
-    (match, attrs: string) => {
+    (_match, attrs: string) => {
       let nextAttrs = attrs;
 
       if (!/\btarget=/.test(nextAttrs)) {
@@ -276,10 +275,14 @@ function normalizeExternalAnchors(html: string) {
         nextAttrs = nextAttrs.replace(
           /\bclass="([^"]*)"/,
           (_, className: string) =>
-            `class="${mergeClasses(className, articleExternalLinkClasses)}"`
+            `class="${[
+              ...new Set(`${className} ${articleLinkClassName}`.split(/\s+/)),
+            ]
+              .filter(Boolean)
+              .join(' ')}"`
         );
       } else {
-        nextAttrs += ` class="${articleExternalLinkClasses.join(' ')}"`;
+        nextAttrs += ` class="${articleLinkClassName}"`;
       }
 
       return `<a${nextAttrs}>`;
@@ -313,39 +316,15 @@ function normalizeLegacyVideos(html: string) {
   });
 }
 
-function normalizeLegacyCodeBlocks(html: string) {
-  return html.replace(
-    /<div class="highlight">\s*<pre>([\s\S]*?)<\/pre>\s*<\/div>/g,
-    (_match, highlighted: string) =>
-      codeBlockHtml({
-        highlighted: highlighted.replace(/^\s*<span><\/span>/, ''),
-        lang: 'text',
-      }).trim()
-  );
-}
-
 function wrapArticleTable(tableHtml: string) {
-  return `<figure class="article-table article-table-plain"><div class="table-wrap">${tableHtml}</div></figure>`;
+  return `<figure class="article-table"><div class="table-wrap">${tableHtml}</div></figure>`;
 }
 
 function normalizeLegacyTables(html: string) {
-  let normalized = html.replace(
-    /<div class="table-pair">([\s\S]*?)<\/div>/g,
-    (_match, inner: string) => {
-      const tables = Array.from(inner.matchAll(/<table\b[\s\S]*?<\/table>/g))
-        .map(([table]) => wrapArticleTable(table))
-        .join('');
-
-      return `<div class="article-table-pair">${tables}</div>`;
-    }
-  );
-
-  normalized = normalized.replace(
+  return html.replace(
     /(?<!<div class="table-wrap">)(<table\b[\s\S]*?<\/table>)/g,
     (_match, table: string) => wrapArticleTable(table)
   );
-
-  return normalized;
 }
 
 function withTransparentIframeAttrs(html: string) {
@@ -494,16 +473,15 @@ function configureMarkdown(manifest: PostManifest) {
     return self.renderToken(tokens, idx, options);
   };
 
-  md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+  md.renderer.rules.link_open = (tokens, idx, options, _env, self) => {
     const href = tokens[idx].attrGet('href');
 
     if (href && /^https?:\/\//.test(href)) {
       tokens[idx].attrSet('target', '_blank');
       tokens[idx].attrSet('rel', 'noreferrer external');
-      tokens[idx].attrJoin('class', articleExternalLinkClasses.join(' '));
-    } else {
-      tokens[idx].attrJoin('class', articleLinkClasses.join(' '));
     }
+
+    tokens[idx].attrJoin('class', articleLinkClassName);
 
     return self.renderToken(tokens, idx, options);
   };
@@ -520,15 +498,17 @@ function configureMarkdown(manifest: PostManifest) {
           }).value
         : md.utils.escapeHtml(token.content);
 
-    return codeBlockHtml({ highlighted, lang });
+    return codeBlockHtml(highlighted, lang);
   };
 
-  md.renderer.rules.image = (tokens, idx, options, env, self) => {
+  md.renderer.rules.image = (tokens, idx, options, _env, self) => {
     const token = tokens[idx];
     const src = token.attrGet('src');
 
     if (src?.startsWith(mediaBaseUrl)) {
-      const filename = filenameFromUrl(src);
+      const filename = decodeURIComponent(
+        new URL(src).pathname.split('/').at(-1) ?? ''
+      );
       token.attrSet('src', mediaUrl(filename));
 
       if (imageAltByFilename.has(filename)) {
@@ -587,9 +567,7 @@ export function renderMarkdown(markdown: string, manifest: PostManifest) {
     );
 
   html = normalizeLegacyDetails(
-    normalizeLegacyCodeBlocks(
-      normalizeLegacyIframes(normalizeLegacyTables(html))
-    )
+    normalizeLegacyIframes(normalizeLegacyTables(html))
   );
 
   for (const insert of manifest.videoInserts) {
@@ -605,7 +583,6 @@ export function renderMarkdown(markdown: string, manifest: PostManifest) {
         normalizeSentenceFootnotes(normalizeLegacyVideos(html))
       )
     ),
-    headings: env.headings,
     readingMeta: readingMeta(markdown),
   };
 }

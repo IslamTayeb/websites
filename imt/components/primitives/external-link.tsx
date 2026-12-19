@@ -5,10 +5,6 @@ import {
   type RoybSection,
 } from '@/components/primitives/royb-link';
 
-function isExternalHref(href: string) {
-  return /^https?:\/\//.test(href);
-}
-
 export function ExternalLink({
   href,
   children,
@@ -23,15 +19,9 @@ export function ExternalLink({
   section?: RoybSection;
   variant?: RoybLinkVariant;
 }) {
-  const external = isExternalHref(href);
-  const classes = roybLinkClassName({
-    section,
-    variant,
-    external,
-    className,
-  });
+  const classes = roybLinkClassName({ section, variant, className });
 
-  if (external) {
+  if (/^https?:\/\//.test(href)) {
     return (
       <a
         {...props}

@@ -4,13 +4,6 @@ import { cn } from '@/lib/utils';
 type RailConnector = 'solid' | 'dashed' | 'none';
 type RailAccent = 'r' | 'o' | 'y' | 'b';
 
-const railAccentClasses: Record<RailAccent, string> = {
-  r: 'rail-link-hover-accent-r',
-  o: 'rail-link-hover-accent-o',
-  y: 'rail-link-hover-accent-y',
-  b: 'rail-link-hover-accent-b',
-};
-
 export function RailList({
   children,
   className,
@@ -43,17 +36,11 @@ export function RailItem({
   footer,
   className,
   titleClassName,
-  metaClassName,
-  descriptionClassName,
-  incoming,
   state,
   testId,
   connectorTestId = 'rail-connector',
   dotTestId = 'rail-dot',
   titleTestId = 'rail-title',
-  rowButtonTestId,
-  onActivate,
-  ariaExpanded,
 }: {
   dotClassName: string;
   // Optional mark rendered centered on the dot's position instead of the
@@ -66,7 +53,7 @@ export function RailItem({
   // 5px above it. Defaults to the plain dot size.
   nextMarkerHeight?: number;
   title: ReactNode;
-  meta?: ReactNode;
+  meta: ReactNode;
   description?: ReactNode;
   // Additional one-line description rows rendered under `description`,
   // each in its own paragraph so the single-line truncation still applies.
@@ -79,49 +66,12 @@ export function RailItem({
   footer?: ReactNode;
   className?: string;
   titleClassName?: string;
-  metaClassName?: string;
-  descriptionClassName?: string;
-  incoming?: boolean;
   state?: 'incoming' | 'present' | 'ended';
   testId?: string;
   connectorTestId?: string;
   dotTestId?: string;
   titleTestId?: string;
-  rowButtonTestId?: string;
-  onActivate?: () => void;
-  ariaExpanded?: boolean;
 }) {
-  const topRowClassName = cn(
-    'grid min-w-0 items-start gap-3 text-left',
-    meta ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)]'
-  );
-  const hoverAccentClasses = hoverAccent
-    ? railAccentClasses[hoverAccent]
-    : undefined;
-  const topRow = (
-    <>
-      <span
-        data-testid={titleTestId}
-        className={cn(
-          'min-w-0 text-base font-semibold leading-tight text-foreground',
-          titleClassName
-        )}
-      >
-        {title}
-      </span>
-      {meta ? (
-        <span
-          className={cn(
-            'min-w-[5.5rem] max-w-[min(48vw,13rem)] whitespace-normal text-right font-mono text-sm leading-tight text-muted-foreground site-desktop:min-w-0 site-desktop:max-w-none site-desktop:shrink-0 site-desktop:whitespace-nowrap',
-            metaClassName
-          )}
-        >
-          {meta}
-        </span>
-      ) : null}
-    </>
-  );
-
   return (
     <li
       data-testid={testId}
@@ -136,7 +86,9 @@ export function RailItem({
       }
       className={cn(
         'relative grid grid-cols-[var(--rail-gutter)_minmax(0,1fr)] pb-2 last:pb-0',
-        hoverAccentClasses,
+        // The row carries its section color so the marker can take it while
+        // the title link is hovered (see .rail-link-hover-accent).
+        hoverAccent && `rail-link-hover-accent section-color-${hoverAccent}`,
         className
       )}
     >
@@ -171,7 +123,6 @@ export function RailItem({
         data-testid={dotTestId}
         data-rail-hover-target={hoverAccent ? 'true' : undefined}
         data-rail-marker={marker ? 'true' : undefined}
-        data-incoming={incoming ? 'true' : undefined}
         data-state={state}
         className={cn(
           'relative mt-1 h-[var(--rail-marker-size)] w-[var(--rail-marker-size)] shrink-0',
@@ -182,22 +133,20 @@ export function RailItem({
         {marker}
       </span>
       <div className="flex w-full min-w-0 flex-col gap-0.5">
-        {onActivate ? (
-          <button
-            type="button"
-            onClick={onActivate}
-            aria-expanded={ariaExpanded}
-            data-testid={rowButtonTestId}
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-left">
+          <span
+            data-testid={titleTestId}
             className={cn(
-              topRowClassName,
-              'w-full cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-ring'
+              'min-w-0 text-base font-semibold leading-tight text-foreground',
+              titleClassName
             )}
           >
-            {topRow}
-          </button>
-        ) : (
-          <div className={topRowClassName}>{topRow}</div>
-        )}
+            {title}
+          </span>
+          <span className="min-w-[5.5rem] max-w-[min(48vw,13rem)] whitespace-normal text-right font-mono text-sm leading-tight text-muted-foreground site-desktop:min-w-0 site-desktop:max-w-none site-desktop:shrink-0 site-desktop:whitespace-nowrap">
+            {meta}
+          </span>
+        </div>
         {[description, ...(descriptionLines ?? [])].map((row, index) =>
           row ? (
             <p
@@ -206,8 +155,7 @@ export function RailItem({
               data-one-line={wrapDescription ? undefined : 'true'}
               className={cn(
                 'reading-copy text-base leading-snug text-foreground',
-                !wrapDescription && 'site-desktop:truncate',
-                descriptionClassName
+                !wrapDescription && 'site-desktop:truncate'
               )}
             >
               {row}
@@ -222,20 +170,15 @@ export function RailItem({
 
 export function RailActionItem({
   children,
-  testId = 'rail-action-row',
-  className,
+  testId,
 }: {
   children: ReactNode;
-  testId?: string;
-  className?: string;
+  testId: string;
 }) {
   return (
     <li
       data-testid={testId}
-      className={cn(
-        'relative grid grid-cols-[var(--rail-gutter)_minmax(0,1fr)]',
-        className
-      )}
+      className="relative grid grid-cols-[var(--rail-gutter)_minmax(0,1fr)]"
     >
       <span aria-hidden />
       <div className="flex min-w-0 justify-start">{children}</div>

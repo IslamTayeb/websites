@@ -8,7 +8,7 @@ export function RoybBand({ className }: { className?: string }) {
   return (
     <div data-testid="royb-band-wrap" className={cn('-mx-5 pb-4', className)}>
       <div
-        className="royb-band h-[9px] w-full border-y border-[var(--page-rule)]"
+        className="royb-band h-[9px] w-full border-y"
         data-testid="royb-band"
         aria-hidden="true"
       />

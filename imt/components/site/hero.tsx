@@ -43,7 +43,6 @@ function ContactIndex() {
         loading="lazy"
         decoding="async"
         className="hidden aspect-square w-full max-w-48 bg-background object-cover site-desktop:block site-desktop:max-w-none"
-        style={{ color: 'transparent' }}
       />
       <ContactDetails />
     </div>

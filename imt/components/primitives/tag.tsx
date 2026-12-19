@@ -1,14 +1,13 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
 
-type TagTone = 'neutral' | 'r' | 'o' | 'y' | 'b';
+type TagTone = 'neutral' | 'r' | 'y' | 'b';
 
 // Tones only tint the fill; every tag shares the ink dotted rule, like a
 // catalog SKU box.
 const tagToneClasses: Record<TagTone, string> = {
   neutral: 'bg-[var(--tag-background)] text-foreground',
   r: 'bg-roy-r/[0.14] text-foreground',
-  o: 'bg-roy-o/[0.16] text-foreground',
   y: 'bg-roy-y/[0.22] text-foreground',
   b: 'bg-roy-b/[0.14] text-foreground',
 };

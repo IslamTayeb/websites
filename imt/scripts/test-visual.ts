@@ -2151,7 +2151,6 @@ async function assertHome(page: Page) {
       (item: { className: string; textDecorationLine: string }) =>
         item.className.includes('royb-link') &&
         item.className.includes('royb-link-highlight') &&
-        item.className.includes('royb-link-fragment') &&
         item.textDecorationLine.includes('underline')
     ),
     'wordmark labels should share the ROYB underline treatment while icons stay outside it'
@@ -2788,7 +2787,7 @@ async function assertHome(page: Page) {
   );
   assert.ok(
     result.highlightedLinkClassNames.every((className) =>
-      className.includes('royb-link-fragment')
+      className.includes('royb-link-highlight')
     ),
     'home highlighted links should share the fragment-aware underline primitive'
   );
@@ -3465,7 +3464,7 @@ async function assertTouchHoverDoesNotStick(page: Page) {
       source.evaluate((element) => {
         const style = getComputedStyle(element);
         const target = element
-          .closest('[class*="rail-link-hover-accent-"]')
+          .closest('.rail-link-hover-accent')
           ?.querySelector<HTMLElement>(':scope > [data-rail-hover-target]');
         const targetStyle = target ? getComputedStyle(target) : null;
 
@@ -3970,7 +3969,6 @@ async function assertExperienceInteractions(page: Page) {
   assert.ok(
     computerSystemsTitleInfo.className.includes('royb-link') &&
       computerSystemsTitleInfo.className.includes('royb-link-highlight') &&
-      computerSystemsTitleInfo.className.includes('royb-link-fragment') &&
       computerSystemsTitleInfo.textDecoration.includes('underline'),
     'Computer Systems Matthew Lentz should use the ROYB underlined title link treatment'
   );
@@ -3983,7 +3981,6 @@ async function assertExperienceInteractions(page: Page) {
   assert.ok(
     orgoTitleInfo.className.includes('royb-link') &&
       orgoTitleInfo.className.includes('royb-link-highlight') &&
-      orgoTitleInfo.className.includes('royb-link-fragment') &&
       orgoTitleInfo.textDecoration.includes('underline'),
     'Organic Chemistry I SAGE Tutor should use the ROYB underlined title link treatment'
   );
@@ -4362,7 +4359,7 @@ async function assertBlogIndex(page: Page) {
   );
   assert.ok(
     result.highlightedLinkClassNames.every((className) =>
-      className.includes('royb-link-fragment')
+      className.includes('royb-link-highlight')
     ),
     'blog index highlighted links should share the fragment-aware underline primitive'
   );
@@ -4840,7 +4837,7 @@ async function assertArticle(page: Page) {
   assert.equal(result.hoveredArticleLinkSkipInk, 'auto');
   assert.ok(
     result.highlightedLinkClassNames.every((className) =>
-      className.includes('royb-link-fragment')
+      className.includes('royb-link-highlight')
     ),
     'article highlighted links should share the fragment-aware underline primitive'
   );

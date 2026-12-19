@@ -217,27 +217,34 @@ some fingerspitzengefühl`, `it got me thinking about...`, sentences that
   `imt.sh/blog/...` and on the APM shell, and feed entry IDs stay on the first
   slug so readers don't see the post as new.
 - **Page load:** The only client code is the inline scripts in
-  `lib/site-scripts.ts`. Each page, background included, stays hidden
+  `lib/site-scripts.ts`, minified with esbuild at build time. Each page, background included, stays hidden
   (`html.js:not(.ready)`) until its fonts are loaded and the document is parsed, so the first visible frame
   is the finished page: no font swap, re-wrap, or theme flash. The reveal gives
   up after 3s; without JavaScript there is no `.js` class and nothing hides. Harmonia
   embeds start loading right after the reveal with `?theme=` in their URL.
   Interactions use the platform: experience groups are `<details>`, the theme
   toggle is a delegated click handler in the theme script.
-- **Fonts:** Open Sans ships as Google's own subset files in `public/fonts/`,
-  except latin. `styles/fonts.css` narrows each `unicode-range` to the
-  characters the file really contains, so a page never downloads a subset just
-  because Google's range claims a glyph (→ ↔ ↩ ⌘ ⌥) the file lacks. The latin
-  face is trimmed to the characters the site renders and to weights 400-700 (the
-  axis keeps its 400 and 700 masters, so used weights interpolate as before) by
-  `scripts/subset-open-sans.py` (fontTools), which writes a content-hashed
-  file and `styles/open-sans-latin.css`. The build fails when a page renders a
-  character the trim lacks: run `python3 scripts/subset-open-sans.py`, then
-  build again. The script keeps glyph names and the original font-wide bounds;
-  dropping either shifts glyph antialiasing. Fonts are cached as immutable
+- **Fonts:** Open Sans ships as one file: Google's latin subset, trimmed to
+  the characters the site renders and to weights 400-700 (the axis keeps its
+  400 and 700 masters, so used weights interpolate as before) by
+  `scripts/subset-open-sans.py` (fontTools). The script reads Google's file
+  from `scripts/open-sans-latin.woff2` and writes a content-hashed file to
+  `public/fonts/` plus `styles/open-sans-latin.css`. The build fails when a
+  page renders a character Open Sans has but the site's file lacks: for a
+  latin character run `python3 scripts/subset-open-sans.py`, then build again;
+  for another script (Greek, Cyrillic, math, ...) follow the note at the top
+  of `scripts/check-open-sans.mjs`. The script keeps glyph names and the
+  original font-wide bounds; dropping either shifts glyph antialiasing. Open
+  Sans has no `→`, so three one-glyph IBM Plex Sans files
+  (`public/fonts/plex-arrow-*.woff2`) supply it; the layout preloads them only
+  on pages that render an arrow. Fonts are cached as immutable
   (`imt/vercel.json`), so a font file must get a new name whenever its bytes
   change. Keep the CSS on Lightning CSS with Next's old browser targets (see
   `astro.config.mjs`) so colors keep rendering identically.
+- **Tailwind sources:** Tailwind scans only `components/` and `src/`
+  (`@source` in `styles/globals.css`), so words in posts, tests, or docs never
+  become utilities. Put Tailwind classes only in those folders; classes that
+  Markdown rendering emits must be plain CSS in `globals.css`.
 - **Stylesheet:** one shared, content-hashed file in `/_astro/`, cached as
   immutable (`imt/vercel.json`), so after the first visit only a page's HTML
   travels. Keep each page's HTML under about 14 KB compressed so it fits in
@@ -280,9 +287,8 @@ some fingerspitzengefühl`, `it got me thinking about...`, sentences that
 - **Repeated UI:** if something is used more than once, make it a component.
 - **Profile picture:** Generate hero profile assets from source photos with
   `npm run render:profile-picture -- /absolute/path/to/source-image` inside
-  `imt/`. This writes both `public/me.webp` and
-  `public/hero-portrait.png` with the established 384px crop and transparent
-  square edge mask.
+  `imt/`. This writes `public/me.webp` (lossless) with the established 384px
+  crop and transparent square edge mask.
 
 ## Deployment
 

@@ -1,5 +1,3 @@
-import { NotFoundPath } from '@/components/site/not-found-path';
-
 const buttonBase =
   'inline-flex items-center justify-center border px-3 py-1.5 font-mono text-sm leading-none outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
@@ -22,16 +20,23 @@ export function NotFound() {
           </h1>
           <span className="text-muted-foreground">404</span>
         </div>
-        <div
-          aria-hidden="true"
-          className="royb-band h-[5px] w-full border-b border-[var(--page-rule)]"
-        />
+        <div aria-hidden="true" className="royb-band h-[5px] w-full border-b" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-4">
           <p className="text-base font-semibold leading-tight text-foreground">
             Nothing lives at this address.
           </p>
           <p className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] px-2 py-1.5 leading-tight text-foreground [overflow-wrap:anywhere]">
-            <NotFoundPath />
+            {/* The page is prerendered once, so an inline script fills in
+                the address the visitor actually asked for. */}
+            <span data-testid="not-found-path" className="font-mono text-sm">
+              /…
+            </span>
+            <script
+              dangerouslySetInnerHTML={{
+                __html:
+                  'document.querySelector(\'[data-testid="not-found-path"]\').textContent=location.pathname;',
+              }}
+            />
           </p>
           <div className="mt-1 flex flex-wrap gap-2">
             <a

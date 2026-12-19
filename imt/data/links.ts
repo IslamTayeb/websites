@@ -1,14 +1,7 @@
-type LinkItem = {
-  label: string;
-  href: string;
-  external?: boolean;
-};
-
-export const contactLinks: LinkItem[] = [
+export const contactLinks = [
   {
     label: 'Email',
     href: 'mailto:islam.moh.islamm@gmail.com',
-    external: false,
   },
   {
     label: 'LinkedIn',

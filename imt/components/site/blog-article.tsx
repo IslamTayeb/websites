@@ -1,4 +1,3 @@
-import { ArticleProse } from '@/components/primitives/article-prose';
 import { RoybBand } from '@/components/primitives/royb-band';
 import { JsonLd } from '@/components/site/json-ld';
 import { formatDate } from '@/lib/blog/date';
@@ -45,7 +44,10 @@ export function BlogArticle({ post }: { post: BlogPost }) {
             </span>
           </p>
         </header>
-        <ArticleProse html={post.html} />
+        <div
+          className="article-prose"
+          dangerouslySetInnerHTML={{ __html: post.html }}
+        />
       </article>
     </>
   );

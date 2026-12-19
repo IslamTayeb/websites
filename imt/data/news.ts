@@ -1,6 +1,6 @@
 import type { TextSegment } from '@/data/profile';
 
-export type NewsItem = {
+type NewsItem = {
   // Only the segments that name something get an href.
   segments: TextSegment[];
   date: string;
