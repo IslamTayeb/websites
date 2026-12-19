@@ -1117,7 +1117,7 @@ async function assertHome(page: Page) {
         ) ?? '';
       const probe = document.createElement('span');
 
-      probe.style.backgroundImage = `linear-gradient(var(--roy-${hue}), var(--roy-${hue}))`;
+      probe.style.backgroundImage = `linear-gradient(color-mix(in oklch, var(--roy-${hue}) 40%, transparent), color-mix(in oklch, var(--roy-${hue}) 40%, transparent))`;
       document.body.append(probe);
       const expectedBackgroundImage = getComputedStyle(probe).backgroundImage;
       probe.remove();
@@ -2417,12 +2417,12 @@ async function assertHome(page: Page) {
       'section title text should sit inside the title rule span'
     );
     assert.ok(
-      rule.display === 'inline-block' &&
+      rule.display === 'inline' &&
         rule.backgroundImage === rule.expectedBackgroundImage &&
         rule.backgroundRepeat === 'no-repeat' &&
         rule.backgroundPosition === '0% 100%' &&
-        / 3px$/.test(rule.backgroundSize),
-      `section title rule should draw a 3px bar in the section hue under the title: ${JSON.stringify(rule)}`
+        / 6\.72px$/.test(rule.backgroundSize),
+      `section title should carry the 0.42em hover bar in a 40% tint of the section hue: ${JSON.stringify(rule)}`
     );
   }
   assert.ok(
@@ -5061,7 +5061,7 @@ async function assertBlogIndex(page: Page) {
     const blueRuleProbe = document.createElement('span');
 
     blueRuleProbe.style.backgroundImage =
-      'linear-gradient(var(--roy-b), var(--roy-b))';
+      'linear-gradient(color-mix(in oklch, var(--roy-b) 40%, transparent), color-mix(in oklch, var(--roy-b) 40%, transparent))';
     document.body.append(blueRuleProbe);
     const blueRuleBackgroundImage =
       getComputedStyle(blueRuleProbe).backgroundImage;
@@ -5259,11 +5259,11 @@ async function assertBlogIndex(page: Page) {
   assert.ok(
     result.titleRule.className.includes('section-color-b') &&
       result.titleRule.text === result.heading &&
-      result.titleRule.display === 'inline-block' &&
+      result.titleRule.display === 'inline' &&
       result.titleRule.backgroundImage ===
         result.titleRule.expectedBackgroundImage &&
-      / 3px$/.test(result.titleRule.backgroundSize),
-    `blog index title should carry a 3px blue rule under it: ${JSON.stringify(result.titleRule)}`
+      / 6\.72px$/.test(result.titleRule.backgroundSize),
+    `blog index title should carry the 0.42em hover bar in a 40% blue tint: ${JSON.stringify(result.titleRule)}`
   );
   assert.ok(
     result.rss.count === 1 &&

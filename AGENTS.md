@@ -174,8 +174,9 @@ Use meaningful commit messages that describe the why.
   on its own line under the text instead. The date comes before the title in
   the markup so it can float; desktop restores the order with the grid.
 - **Section headers:** The `§N` mark and title are ink, so they pass contrast
-  on paper and on the dark sheet. The section hue is a 3px rule under the
-  title (`.section-title-rule` with a `section-color-*` class); pass the hue
+  on paper and on the dark sheet. The section hue is the link hover bar at
+  rest: a 0.42em band in a 40% tint that rises into the bottom of the
+  title's letters (`.section-title-rule` with a `section-color-*` class); pass the hue
   to `Section`/`SectionHeader` as `hue`.
 - **Contact:** The hero contact block is a card in the Tag language (1px
   dotted tag rule, tag tint, a small tag-sized `CONTACT` label). The links run on

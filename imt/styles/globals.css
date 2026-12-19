@@ -382,12 +382,17 @@
       text-decoration-color: var(--section-color, var(--roy-b));
     }
   }
-  /* A 3px bar in the section hue under a section title. It stops short of
-     the last letter's trailing letter-spacing. */
+  /* The link hover bar, at rest, in the section hue: it rises into the
+     bottom of the title's letters. Inline, so it is measured from the text's
+     own box like a hovered link; it stops short of the last letter's
+     trailing letter-spacing. */
   .section-title-rule {
-    display: inline-block;
-    background: linear-gradient(var(--section-color), var(--section-color)) left
-      bottom / calc(100% - 0.2em) 3px no-repeat;
+    display: inline;
+    background: linear-gradient(
+        color-mix(in oklch, var(--section-color) 40%, transparent),
+        color-mix(in oklch, var(--section-color) 40%, transparent)
+      )
+      left bottom / calc(100% - 0.2em) 0.42em no-repeat;
   }
   .royb-link sub,
   .article-prose a sub {

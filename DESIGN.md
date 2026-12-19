@@ -197,7 +197,8 @@ for anything that is an index rather than a sentence.
   rails): all reading copy, including publication author rows and word
   counts.
 - **Section label** (mono 700, 1rem, uppercase, 0.2em tracking, ink): the
-  `§N TITLE` header, with a 3px rule in the section color under the title.
+  `§N TITLE` header, with the link hover bar (0.42em, 40% section tint)
+  behind the bottom of the title.
 - **Meta** (mono 400, 0.875rem, muted): dates, footer, show-more actions,
   hero contact block.
 - **Tag** (mono 400, 11px, uppercase, 0.12em tracking, leading 1).
@@ -270,7 +271,8 @@ outline with a 2px offset.
 yellow, blue) with 1px ink rules above and below and none at the sides.
 
 **Section header.** `§N` in a 32px gutter column, then the uppercase tracked
-title, both in ink, with a 3px rule in the section color under the title. An
+title, both in ink, with the link hover bar (0.42em, 40% section tint) behind
+the bottom of the title. An
 optional action sits at the right.
 
 **Link.** Ink text with a 42% underline. On hover, press, or focus the
