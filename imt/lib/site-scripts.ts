@@ -102,8 +102,9 @@ export const themeScript = minify(`
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
     }
 
-    // "Email (copy)" copies the address instead of opening a mail app. If
-    // the clipboard is unavailable the link stays a plain mailto.
+    // The Email link copies the address instead of opening a mail app, and
+    // shows a check in place of its copy icon for two seconds (data-copied).
+    // If the clipboard is unavailable the link stays a plain mailto.
     var copyLink = event.target.closest('[data-copy-text]');
     if (copyLink && navigator.clipboard && navigator.clipboard.writeText) {
       event.preventDefault();
@@ -111,12 +112,15 @@ export const themeScript = minify(`
         .writeText(copyLink.getAttribute('data-copy-text'))
         .then(function () {
           var label = copyLink.querySelector('[data-copy-label]');
-          if (!label) {
-            return;
+          copyLink.setAttribute('data-copied', '');
+          if (label) {
+            label.textContent = ' (copied)';
           }
-          label.textContent = '(copied)';
           window.setTimeout(function () {
-            label.textContent = '(copy)';
+            copyLink.removeAttribute('data-copied');
+            if (label) {
+              label.textContent = ' (copy)';
+            }
           }, 2000);
         })
         .catch(function () {

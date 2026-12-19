@@ -1971,6 +1971,12 @@ async function assertHome(page: Page) {
       heroContactEmailHref: heroContactEmailLink?.getAttribute('href') ?? '',
       heroContactEmailCopyText:
         heroContactEmailLink?.getAttribute('data-copy-text') ?? '',
+      heroContactCopyIcons: [
+        ...(heroContactEmailLink?.querySelectorAll('svg') ?? []),
+      ].map((icon) => {
+        const rect = icon.getBoundingClientRect();
+        return `${getComputedStyle(icon).display} ${rect.width}x${rect.height}`;
+      }),
       heroContactEmailCopyLabel:
         heroContactEmailLink
           ?.querySelector('span[data-copy-label]')
@@ -2259,7 +2265,7 @@ async function assertHome(page: Page) {
   );
   assert.equal(
     result.heroContactDetailsText,
-    'Email (copy) LinkedIn GitHub X Scholar',
+    'Email LinkedIn GitHub X Scholar',
     'hero contact list should run the five links one after another'
   );
   assert.ok(
@@ -2457,7 +2463,12 @@ async function assertHome(page: Page) {
   assert.equal(
     result.heroContactEmailCopyLabel,
     '(copy)',
-    'the Email link should mark its copy action in a data-copy-label span'
+    'the Email link should name its copy action for screen readers in a data-copy-label span'
+  );
+  assert.deepEqual(
+    result.heroContactCopyIcons,
+    ['block 12x12', 'none 0x0'],
+    'the Email link should show a 12px copy icon and keep its check hidden until copied'
   );
   assert.equal(
     result.heroContactEmailCopyText,
@@ -4947,13 +4958,17 @@ async function expectNoTeachingShowMore(page: Page) {
 }
 
 async function assertHeroLinksHoverHighlight(page: Page) {
-  const heroLink = page.locator('[data-testid="hero-section"] a').first();
+  // The Email link is a hover scope around its label and icon, so pick the
+  // first plain text link.
+  const heroLink = page
+    .locator('[data-testid="hero-section"] a.royb-link')
+    .first();
 
   await heroLink.hover();
 
   const colors = await page.evaluate(() => {
     const link = document.querySelector<HTMLElement>(
-      '[data-testid="hero-section"] a:hover'
+      '[data-testid="hero-section"] a.royb-link:hover'
     );
     const probe = document.createElement('span');
 

@@ -179,7 +179,8 @@ Use meaningful commit messages that describe the why.
   to `Section`/`SectionHeader` as `hue`.
 - **Contact:** The hero contact block is a card in the Tag language (1px
   dotted tag rule, tag tint, a `CONTACT` label set like the experience group labels). The links run on
-  as one list; the first reads `Email (copy)` and copies the address through the inline theme script
+  as one list; the first is `Email` with a copy icon that swaps to a
+  same-size check for two seconds, and copies the address through the inline theme script
   (plain `mailto:` without JavaScript). The footer repeats the same links,
   with a plain `Email` mailto, on every page. Keep both at 24px rows.
 - **Keyboard focus:** One global ring, a 2px ink outline with a 2px offset
