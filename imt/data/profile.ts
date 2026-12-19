@@ -10,7 +10,8 @@ export const profile = {
   location: 'Durham, NC',
   hometown: 'Egypt',
   email: 'islam.moh.islamm@gmail.com',
-  role: 'Duke CS student building LLM agents for chemistry',
+  // Completes "Islam Tayeb ..." in the link-preview description.
+  role: 'does research at LatchBio on making agents as good at science as they are at coding',
 };
 
 export const heroParagraphs: TextSegment[][] = [

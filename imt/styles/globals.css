@@ -211,6 +211,12 @@
   summary {
     cursor: pointer;
   }
+  /* One keyboard focus ring for every control: a full-strength ink outline,
+     so it clears 3:1 on paper and on the dark sheet. */
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
   ::selection {
     background: var(--orange);
     color: var(--background);
@@ -271,6 +277,21 @@
   .site-page:has([data-not-found='true']) > footer {
     display: none;
   }
+  /* Off screen until a keyboard user tabs to it, then pinned to the corner. */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .skip-link:focus-visible {
+    left: 8px;
+    top: 8px;
+    z-index: 10;
+    padding: 4px 8px;
+    background: var(--background);
+    color: var(--foreground);
+  }
   .royb-band {
     border-color: var(--band-rule);
     background: linear-gradient(
@@ -303,6 +324,7 @@
      element "hovered" until the next tap elsewhere, so the color would stick.
      Touch gets the pressed (:active) state instead, which clears on release. */
   .royb-link.royb-link-highlight:active,
+  .royb-link.royb-link-highlight:focus-visible,
   .royb-link-hover-scope:active .royb-link.royb-link-highlight,
   .royb-link-hover-scope:focus-visible .royb-link.royb-link-highlight {
     box-shadow: inset 0 -0.42em 0 var(--link-hover-highlight);
@@ -360,6 +382,13 @@
       text-decoration-color: var(--section-color, var(--roy-b));
     }
   }
+  /* A 3px bar in the section hue under a section title. It stops short of
+     the last letter's trailing letter-spacing. */
+  .section-title-rule {
+    display: inline-block;
+    background: linear-gradient(var(--section-color), var(--section-color)) left
+      bottom / calc(100% - 0.2em) 3px no-repeat;
+  }
   .royb-link sub,
   .article-prose a sub {
     text-decoration-skip-ink: auto;
@@ -367,6 +396,7 @@
   }
   .reading-copy {
     font-family: var(--font-sans);
+    text-wrap: pretty;
   }
   /* A rail row's marker takes the row's section color while its title link
      is hovered or focused. */
@@ -413,6 +443,21 @@
   .section-color-n {
     --section-color: var(--foreground);
   }
+  .article-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-left: -3ch;
+  }
+  .article-meta-row > * {
+    position: relative;
+    padding-left: 3ch;
+  }
+  .article-meta-row > *::before {
+    content: '·';
+    position: absolute;
+    left: 1ch;
+  }
   .article-prose {
     @apply text-base leading-relaxed text-foreground;
     --section-color: var(--roy-b);
@@ -423,6 +468,24 @@
   }
   .article-prose p {
     @apply leading-relaxed;
+    text-wrap: pretty;
+  }
+  /* On the desktop sheet 16px runs about 96 characters a line; 18px brings
+     long-form text to about 84. Phones already sit near 45 at 16px. */
+  @media (width >= --theme(--breakpoint-site-desktop)) {
+    .article-prose,
+    .article-prose p,
+    .article-prose > ol,
+    .article-prose > ul {
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+    .article-prose .footnotes,
+    .article-prose .footnotes p,
+    .article-prose figcaption {
+      font-size: 0.875rem;
+      line-height: 1.375;
+    }
   }
   .article-prose h2 {
     @apply mt-8 font-sans text-3xl font-bold leading-tight tracking-tight text-foreground;
@@ -511,7 +574,8 @@
     text-decoration-skip-ink: auto;
     text-underline-offset: 0.1em;
   }
-  .article-prose a:active {
+  .article-prose a:active,
+  .article-prose a:focus-visible {
     background-size: 100% 100%;
     color: var(--section-color, var(--roy-b));
     text-decoration-line: none;
@@ -758,7 +822,6 @@
   }
   .article-prose .footnotes {
     @apply text-sm leading-snug text-muted-foreground;
-    opacity: 0.85;
   }
   .article-prose .footnotes ol {
     @apply m-0 list-decimal;

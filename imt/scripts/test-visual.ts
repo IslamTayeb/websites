@@ -9,6 +9,7 @@ import {
   type Page,
 } from '@playwright/test';
 import { externalWriting } from '../data/external-writing';
+import { contactLinks } from '../data/links';
 import { heroParagraphs, profile } from '../data/profile';
 import { lastUpdated } from '../data/site-metadata';
 
@@ -43,6 +44,16 @@ function colorBrightness(color: string) {
   }
 
   assert.fail(`expected an rgb or lab color, received: ${color}`);
+}
+
+// External links end with a screen-reader-only " (opens in new tab)" note.
+// Text comparisons read the label a sighted reader sees.
+const newTabNote = ' (opens in new tab)';
+
+function visibleLinkText(text: string) {
+  return text.endsWith(newTabNote.trim())
+    ? text.slice(0, -newTabNote.trim().length).trim()
+    : text;
 }
 
 async function isServerReady(url: string) {
@@ -868,8 +879,28 @@ async function assertScrollbarStyles() {
 
 async function assertHome(page: Page) {
   const result = await page.evaluate(() => {
+    // Text as a sighted reader sees it: screen-reader-only notes left out.
+    // (Each helper is returned from an IIFE: tsx wraps directly named
+    // functions in a helper that does not exist inside the page.)
+    const visibleRawText = (() => (element: Element | null | undefined) => {
+      if (!element) return '';
+      const clone = element.cloneNode(true) as Element;
+
+      for (const hidden of clone.querySelectorAll('.sr-only')) {
+        hidden.remove();
+      }
+
+      return clone.textContent ?? '';
+    })();
+    const visibleText = (
+      () => (element: Element | null | undefined) =>
+        visibleRawText(element).replace(/\s+/g, ' ').trim()
+    )();
     const main = document.querySelector('main');
     const header = document.querySelector('[data-testid="site-header"]');
+    const wordmark = document.querySelector<HTMLElement>(
+      '[data-testid="wordmark"]'
+    );
     const wordmarkLinks = [
       ...document.querySelectorAll<HTMLElement>('[data-testid="wordmark"] a'),
     ];
@@ -916,11 +947,19 @@ async function assertHome(page: Page) {
       | HTMLElement
       | null
       | undefined;
-    const heroContactDetails =
-      heroContactIndex?.querySelector<HTMLElement>('div');
-    const heroContactLabels = [
+    const heroContactDetails = heroContactIndex?.querySelector<HTMLElement>(
+      '[data-testid="hero-contact-details"]'
+    );
+    const heroContactLinks = [
       ...(heroContactColumn?.querySelectorAll('a') ?? []),
-    ].map((link) => link.textContent?.trim() ?? '');
+    ];
+    const heroContactLabels = heroContactLinks.map(
+      (link) => link.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    );
+    const heroContactEmailLink = heroContactLinks[0];
+    const heroContactItemHeights = [
+      ...(heroContactDetails?.querySelectorAll<HTMLElement>('li') ?? []),
+    ].map((item) => item.getBoundingClientRect().height);
     const heroPortrait = document.querySelector<HTMLElement>(
       '[data-testid="hero-portrait"]'
     );
@@ -977,8 +1016,8 @@ async function assertHome(page: Page) {
     const experienceLinks = [
       ...(experienceSection?.querySelectorAll<HTMLAnchorElement>('a') ?? []),
     ].map((link) => ({
-      text: link.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      rawText: link.textContent ?? '',
+      text: visibleText(link),
+      rawText: visibleRawText(link),
       whiteSpace: getComputedStyle(link).whiteSpace,
       href: link.href,
     }));
@@ -987,8 +1026,8 @@ async function assertHome(page: Page) {
         '[data-testid="experience-title-run"]'
       ) ?? []),
     ].map((run) => ({
-      text: run.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      rawText: run.textContent ?? '',
+      text: visibleText(run),
+      rawText: visibleRawText(run),
       whiteSpace: getComputedStyle(run).whiteSpace,
     }));
     const advisorLabels = [
@@ -1021,10 +1060,15 @@ async function assertHome(page: Page) {
     const footerQuote = footer?.querySelector<HTMLElement>(
       '[data-testid="site-footer-quote"]'
     );
+    const footerContact = footer?.querySelector<HTMLElement>(
+      'span[data-testid="site-footer-contact"]'
+    );
+    const footerContactLinks = [
+      ...(footerContact?.querySelectorAll<HTMLAnchorElement>('a') ?? []),
+    ];
     const footerUpdateStyle = footerUpdate
       ? getComputedStyle(footerUpdate)
       : null;
-    const footerQuoteStyle = footerQuote ? getComputedStyle(footerQuote) : null;
     const topLevelSections = [...document.querySelectorAll('main > section')];
     const rootStyle = getComputedStyle(document.documentElement);
     const sectionMarkerData = topLevelSections.map((section) => {
@@ -1060,6 +1104,37 @@ async function assertHome(page: Page) {
       const label = section.querySelector<HTMLElement>('header h2');
 
       return label ? getComputedStyle(label).color : '';
+    });
+    const sectionTitleRules = topLevelSections.map((section) => {
+      const heading = section.querySelector<HTMLElement>('header h2');
+      const rule = heading?.querySelector<HTMLElement>(
+        ':scope > span[data-testid="section-title-rule"].section-title-rule'
+      );
+      const style = rule ? getComputedStyle(rule) : null;
+      const hue =
+        ['r', 'o', 'y', 'b'].find((candidate) =>
+          rule?.classList.contains(`section-color-${candidate}`)
+        ) ?? '';
+      const probe = document.createElement('span');
+
+      probe.style.backgroundImage = `linear-gradient(var(--roy-${hue}), var(--roy-${hue}))`;
+      document.body.append(probe);
+      const expectedBackgroundImage = getComputedStyle(probe).backgroundImage;
+      probe.remove();
+
+      return {
+        exists: Boolean(rule),
+        hue,
+        holdsWholeTitle:
+          rule?.textContent === heading?.textContent &&
+          heading?.childElementCount === 1,
+        display: style?.display ?? '',
+        backgroundImage: style?.backgroundImage ?? '',
+        expectedBackgroundImage,
+        backgroundSize: style?.backgroundSize ?? '',
+        backgroundPosition: style?.backgroundPosition ?? '',
+        backgroundRepeat: style?.backgroundRepeat ?? '',
+      };
     });
     const sectionLabelFontWeights = topLevelSections.map((section) => {
       const label = section.querySelector<HTMLElement>('header h2');
@@ -1233,11 +1308,13 @@ async function assertHome(page: Page) {
         rows: [
           ...group.querySelectorAll<HTMLElement>('[data-testid="rail-title"]'),
         ].filter((title) => title.checkVisibility()).length,
+        visibleTitles: [
+          ...group.querySelectorAll<HTMLElement>('[data-testid="rail-title"]'),
+        ]
+          .filter((title) => title.checkVisibility())
+          .map((title) => visibleText(title)),
         // A closed <details> keeps its rows in the DOM; only its summary shows.
-        text:
-          ((group as HTMLDetailsElement).open ? group : toggle)?.textContent
-            ?.replace(/\s+/g, ' ')
-            .trim() ?? '',
+        text: visibleText((group as HTMLDetailsElement).open ? group : toggle),
         hasShowMore: Boolean(showMore),
         togglePaddingBottom: toggle
           ? Number.parseFloat(getComputedStyle(toggle).paddingBottom)
@@ -1533,8 +1610,41 @@ async function assertHome(page: Page) {
         ?.querySelectorAll('[data-testid="rail-title"]') ?? []),
     ].map(
       (title) =>
-        title.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+        title.parentElement
+          ?.querySelector(':scope > [data-testid="rail-meta"]')
+          ?.textContent?.replace(/\s+/g, ' ')
+          .trim() ?? ''
     );
+    // Rail rows put the date first in the markup; on desktop the grid still
+    // shows the title on the left and the date on the right of one row.
+    const railMetaLayouts = [
+      ...document.querySelectorAll<HTMLElement>('[data-testid="rail-meta"]'),
+    ]
+      .filter((meta) => meta.checkVisibility())
+      .map((meta) => {
+        const title = meta.nextElementSibling as HTMLElement | null;
+        const metaRect = meta.getBoundingClientRect();
+        const titleRect = title?.getBoundingClientRect();
+        const wrapRect = meta.parentElement?.getBoundingClientRect();
+
+        return {
+          text: meta.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+          isFirstChild: meta.parentElement?.firstElementChild === meta,
+          titleFollows: Boolean(
+            title?.matches(
+              '[data-testid="rail-title"], [data-testid="publication-title-wrap"]'
+            )
+          ),
+          wrapDisplay: meta.parentElement
+            ? getComputedStyle(meta.parentElement).display
+            : '',
+          whiteSpace: getComputedStyle(meta).whiteSpace,
+          topDelta: metaRect.top - (titleRect?.top ?? 0),
+          gapAfterTitle: metaRect.left - (titleRect?.right ?? 0),
+          rightDelta: (wrapRect?.right ?? 0) - metaRect.right,
+          titleLeftDelta: (titleRect?.left ?? 0) - (wrapRect?.left ?? 0),
+        };
+      });
     const writingTitleWeights = [
       ...(document
         .querySelector('#writing')
@@ -1670,7 +1780,63 @@ async function assertHome(page: Page) {
       }
     });
 
+    const newTabLinks = [
+      ...document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]'),
+    ];
+    const newTabNotes = newTabLinks.map((link) => {
+      const note = link.lastElementChild;
+      const rect = note?.getBoundingClientRect();
+
+      return {
+        href: link.getAttribute('href') ?? '',
+        text: note?.matches('span.sr-only') ? (note.textContent ?? '') : '',
+        isLastNode: link.lastChild === note,
+        position: note ? getComputedStyle(note).position : '',
+        width: rect?.width ?? 0,
+        height: rect?.height ?? 0,
+      };
+    });
+    const sameTabLinksWithNote = [
+      ...document.querySelectorAll<HTMLAnchorElement>('a:not([target])'),
+    ].filter((link) => link.textContent?.includes('opens in new tab')).length;
+    const httpLinksWithoutNewTab = [
+      ...document.querySelectorAll<HTMLAnchorElement>('a[href^="http"]'),
+    ].filter((link) => link.target !== '_blank').length;
+    const skipLink = document.body.firstElementChild as HTMLElement | null;
+    const skipLinkRect = skipLink?.getBoundingClientRect();
+    const feedLinks = [
+      ...document.head.querySelectorAll<HTMLLinkElement>(
+        'link[rel="alternate"]'
+      ),
+    ].map((link) => [
+      link.getAttribute('type') ?? '',
+      link.getAttribute('href') ?? '',
+    ]);
+
+    const newsDots = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="hero-news-row"] [data-testid="rail-dot"]'
+      ),
+    ].map((dot) => ({
+      className: dot.className,
+      backgroundColor: getComputedStyle(dot).backgroundColor,
+    }));
+
     return {
+      newsDots,
+      newTabNotes,
+      sameTabLinksWithNote,
+      httpLinksWithoutNewTab,
+      skipLinkMatches: skipLink?.matches('a.skip-link[href="#main"]') ?? false,
+      skipLinkText: skipLink?.textContent ?? '',
+      skipLinkRight: skipLinkRect?.right ?? 0,
+      skipLinkPosition: skipLink ? getComputedStyle(skipLink).position : '',
+      mainId: main?.id ?? '',
+      feedLinks,
+      metaDescription:
+        document
+          .querySelector<HTMLMetaElement>('meta[name="description"]')
+          ?.getAttribute('content') ?? '',
       canonicalHref:
         document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
           ?.href ?? '',
@@ -1688,8 +1854,8 @@ async function assertHome(page: Page) {
       pageBackgroundColor,
       bodyFontFamily,
       readingFontFamily,
-      bodyText: document.body.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      mainText: main?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      bodyText: visibleText(document.body),
+      mainText: visibleText(main),
       headerText: header?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       wordmarkLinkDisplays: wordmarkLinks.map(
         (link) => getComputedStyle(link).display
@@ -1709,16 +1875,63 @@ async function assertHome(page: Page) {
       headerPaddingRight: header
         ? Number.parseFloat(getComputedStyle(header).paddingRight)
         : 0,
-      themeToggleText:
+      themeToggleText: [
+        ...(themeToggle?.querySelectorAll<HTMLElement>(':scope > span') ?? []),
+      ]
+        .filter(
+          (span) =>
+            !span.classList.contains('sr-only') &&
+            getComputedStyle(span).display !== 'none'
+        )
+        .map((span) => span.innerText.replace(/\s+/g, ' ').trim())
+        .join(' '),
+      themeToggleAccessibleText:
         (themeToggle as HTMLElement | null)?.innerText
           .replace(/\s+/g, ' ')
           .trim() ?? '',
+      themeToggleSrOnlyPrefix:
+        themeToggle?.querySelector(':scope > span.sr-only')?.textContent ?? '',
+      themeToggleSrOnlyIsFirst:
+        themeToggle?.firstElementChild?.classList.contains('sr-only') ?? false,
+      themeToggleHasAriaLabel: themeToggle?.hasAttribute('aria-label') ?? true,
+      themeToggleColor: themeToggle ? getComputedStyle(themeToggle).color : '',
       themeToggleClassName,
+      wordmarkTagName: wordmark?.tagName ?? '',
+      wordmarkAriaLabel: wordmark?.getAttribute('aria-label') ?? '',
+      wordmarkLinkColors: wordmarkLinks.map(
+        (link) => getComputedStyle(link).color
+      ),
+      wordmarkSeparatorColor: (() => {
+        const separator = wordmark?.querySelector<HTMLElement>(
+          ':scope > span[aria-hidden]'
+        );
+
+        return separator ? getComputedStyle(separator).color : '';
+      })(),
+      redToken: (() => {
+        const probe = document.createElement('span');
+
+        probe.style.color = 'var(--roy-r)';
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+
+        return color;
+      })(),
       heroVisibleTitleExists: Boolean(heroVisibleTitleElement),
       heroSemanticTitleClassName: heroSemanticTitle?.className ?? '',
+      heroSemanticTitleBeforeHeader: Boolean(
+        heroSemanticTitle &&
+        heroHeader &&
+        heroSemanticTitle.compareDocumentPosition(heroHeader) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ),
       heroStoryLeft: heroStoryRect?.left ?? 0,
-      heroContactText:
-        heroSection?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      heroStoryTextWrap: heroStory
+        ? getComputedStyle(heroStory).getPropertyValue('text-wrap-style') ||
+          getComputedStyle(heroStory).getPropertyValue('text-wrap')
+        : '',
+      heroContactText: visibleText(heroSection),
       dukeLinkHref:
         heroSection?.querySelector<HTMLAnchorElement>(
           'a[href="https://www.duke.edu/"]'
@@ -1748,10 +1961,20 @@ async function assertHome(page: Page) {
       heroContactIndexGap: heroContactIndex
         ? Number.parseFloat(getComputedStyle(heroContactIndex).rowGap)
         : 0,
-      heroContactDetailsGap: heroContactDetails
-        ? Number.parseFloat(getComputedStyle(heroContactDetails).rowGap)
-        : 0,
+      heroContactDetailsTagName: heroContactDetails?.tagName ?? '',
+      heroContactDetailsLineHeight: heroContactDetails
+        ? getComputedStyle(heroContactDetails).lineHeight
+        : '',
+      heroContactDetailsText: visibleText(heroContactDetails),
+      heroContactItemHeights,
       heroContactLabels,
+      heroContactEmailHref: heroContactEmailLink?.getAttribute('href') ?? '',
+      heroContactEmailCopyText:
+        heroContactEmailLink?.getAttribute('data-copy-text') ?? '',
+      heroContactEmailCopyLabel:
+        heroContactEmailLink
+          ?.querySelector('span[data-copy-label]')
+          ?.textContent?.trim() ?? '',
       heroPortraitExists: Boolean(heroPortrait),
       heroPortraitWidth: heroPortraitRect?.width ?? 0,
       heroPortraitHeight: heroPortraitRect?.height ?? 0,
@@ -1807,6 +2030,7 @@ async function assertHome(page: Page) {
       ),
       sectionMarkerColors: sectionMarkerData.map((marker) => marker.color),
       sectionLabelColors,
+      sectionTitleRules,
       sectionLabelFontWeights,
       sectionContentGaps,
       writingFooterGap,
@@ -1847,6 +2071,7 @@ async function assertHome(page: Page) {
       writingMeta,
       writingMetaStyles,
       writingDates,
+      railMetaLayouts,
       writingTitleWeights,
       writingDescriptionCount: writingDescriptions.length,
       writingConnectors,
@@ -1878,8 +2103,8 @@ async function assertHome(page: Page) {
       publicationButtonCount: publicationButtons.length,
       publicationOpenDetailCount: publicationOpenDetails.length,
       publicationTitleCount: publicationTitles.length,
-      publicationTitleTexts: publicationTitles.map(
-        (title) => title.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+      publicationTitleTexts: publicationTitles.map((title) =>
+        visibleText(title)
       ),
       publicationTitleLineChecks,
       publicationTitleSubscripts: publicationTitles.map((title) =>
@@ -1903,14 +2128,28 @@ async function assertHome(page: Page) {
       footerRight: footer?.getBoundingClientRect().right ?? 0,
       footerUpdateLeft: footerUpdate?.getBoundingClientRect().left ?? 0,
       footerLeft: footer?.getBoundingClientRect().left ?? 0,
-      footerQuoteRight: footerQuote?.getBoundingClientRect().right ?? 0,
+      footerQuoteExists: Boolean(footerQuote),
+      footerContactRight: footerContact?.getBoundingClientRect().right ?? 0,
+      footerContactLeft: footerContact?.getBoundingClientRect().left ?? 0,
+      footerContactTop: footerContact?.getBoundingClientRect().top ?? 0,
+      footerUpdateTop: footerUpdate?.getBoundingClientRect().top ?? 0,
+      footerUpdateRight: footerUpdate?.getBoundingClientRect().right ?? 0,
       footerUpdateText:
         footerUpdate?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      footerQuoteText:
-        footerQuote?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      footerText: footer?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      footerContactText: visibleText(footerContact),
+      footerContactLinks: footerContactLinks.map((link) => ({
+        text: visibleText(link),
+        href: link.getAttribute('href') ?? '',
+        color: getComputedStyle(link).color,
+      })),
+      footerRowLineHeights: [footerUpdate, footerContact].map((row) =>
+        row ? getComputedStyle(row).lineHeight : ''
+      ),
+      footerRowHeights: [footerUpdate, footerContact].map(
+        (row) => row?.getBoundingClientRect().height ?? 0
+      ),
+      footerText: visibleText(footer),
       footerUpdateWhiteSpace: footerUpdateStyle?.whiteSpace ?? '',
-      footerQuoteTextAlign: footerQuoteStyle?.textAlign ?? '',
     };
   });
 
@@ -1918,11 +2157,76 @@ async function assertHome(page: Page) {
   assert.equal(result.canonicalHref, 'https://imt.sh/');
   assert.equal(result.ogUrl, 'https://imt.sh');
   assert.deepEqual(result.h1Texts, ['Islam Tayeb']);
+  assert.equal(
+    result.metaDescription,
+    'Islam Tayeb does research at LatchBio on making agents as good at science as they are at coding.'
+  );
+  assert.deepEqual(
+    result.feedLinks,
+    [
+      ['application/atom+xml', '/blog/feed.xml'],
+      ['application/rss+xml', '/blog/rss.xml'],
+    ],
+    'home head should advertise the Atom and RSS feeds'
+  );
+  assert.ok(
+    result.skipLinkMatches &&
+      result.skipLinkText === 'Skip to content' &&
+      result.mainId === 'main',
+    'a skip link to #main should be the first element in the body'
+  );
+  assert.ok(
+    result.skipLinkPosition === 'absolute' && result.skipLinkRight < 0,
+    `skip link should sit off screen until focused: right edge ${result.skipLinkRight}`
+  );
+  assert.ok(
+    result.newTabNotes.length > 10 &&
+      result.newTabNotes.every(
+        (note) =>
+          /^https?:\/\//.test(note.href) &&
+          note.text === newTabNote &&
+          note.isLastNode &&
+          note.position === 'absolute' &&
+          note.width <= 1 &&
+          note.height <= 1
+      ),
+    `every new-tab link should end with a visually hidden "${newTabNote}" note: ${JSON.stringify(
+      result.newTabNotes.filter((note) => note.text !== newTabNote)
+    )}`
+  );
+  assert.equal(
+    result.sameTabLinksWithNote,
+    0,
+    'links that stay in the tab should not claim to open a new one'
+  );
+  assert.equal(
+    result.httpLinksWithoutNewTab,
+    0,
+    'every external link should open in a new tab'
+  );
   assert.ok(result.jsonLdTypes.includes('Person'));
   assert.equal(result.heroVisibleTitleExists, false);
   assert.ok(
     result.heroSemanticTitleClassName.includes('sr-only'),
     'home h1 should stay semantic without rendering the large hero name'
+  );
+  assert.ok(
+    result.heroSemanticTitleBeforeHeader,
+    'home h1 should come before the About section header'
+  );
+  assert.ok(
+    result.newsDots.length === 3 &&
+      result.newsDots.every(
+        (dot) =>
+          dot.className.includes('bg-foreground/75') &&
+          !dot.className.includes('bg-roy-r') &&
+          dot.backgroundColor === result.newsDots[2].backgroundColor
+      ),
+    `news dots should all be neutral, with no red latest marker: ${JSON.stringify(result.newsDots)}`
+  );
+  assert.ok(
+    result.heroStoryTextWrap.includes('pretty'),
+    `reading copy should use text-wrap: pretty: ${result.heroStoryTextWrap}`
   );
   assert.equal(result.heroPortraitExists, true, 'hero portrait should render');
   assert.ok(result.heroPortraitWidth > 0, 'hero portrait should have width');
@@ -1938,7 +2242,26 @@ async function assertHome(page: Page) {
   assert.equal(result.heroPortraitObjectFit, 'cover');
   assert.notEqual(result.heroPortraitImageRendering, 'pixelated');
   assert.equal(result.heroContactIndexGap, 8);
-  assert.equal(result.heroContactDetailsGap, 2);
+  assert.equal(
+    result.heroContactDetailsTagName,
+    'UL',
+    'hero contact details should be the link list itself, with no label wrapper'
+  );
+  assert.equal(
+    result.heroContactDetailsLineHeight,
+    '24px',
+    'hero contact rows should use 24px lines'
+  );
+  assert.ok(
+    result.heroContactItemHeights.length === 5 &&
+      result.heroContactItemHeights.every((height) => height === 24),
+    `each hero contact link should sit in a 24px row: ${result.heroContactItemHeights.join(', ')}`
+  );
+  assert.equal(
+    result.heroContactDetailsText,
+    'Email (copy), LinkedIn, GitHub, X, Scholar',
+    'hero contact block should hold only the links, with no grey contact label'
+  );
   assert.ok(
     result.heroHeaderContentGap >= 11 && result.heroHeaderContentGap <= 13,
     `About/content gap should match the blog index header gap: ${result.heroHeaderContentGap}`
@@ -2070,8 +2393,32 @@ async function assertHome(page: Page) {
   assert.deepEqual(
     result.sectionLabelColors,
     result.sectionMarkerColors,
-    'section title labels should use their section accent color'
+    'section title labels should match their section markers'
   );
+  assert.ok(
+    result.sectionLabelColors.length === 4 &&
+      result.sectionLabelColors.every((color) => color === result.bodyColor),
+    `section markers and titles should be ink, not hue-colored: ${result.sectionLabelColors.join(' / ')} vs ${result.bodyColor}`
+  );
+  assert.deepEqual(
+    result.sectionTitleRules.map((rule) => rule.hue),
+    ['r', 'o', 'y', 'b'],
+    'each section title should carry its hue on the title rule span'
+  );
+  for (const rule of result.sectionTitleRules) {
+    assert.ok(
+      rule.exists && rule.holdsWholeTitle,
+      'section title text should sit inside the title rule span'
+    );
+    assert.ok(
+      rule.display === 'inline-block' &&
+        rule.backgroundImage === rule.expectedBackgroundImage &&
+        rule.backgroundRepeat === 'no-repeat' &&
+        rule.backgroundPosition === '0% 100%' &&
+        / 3px$/.test(rule.backgroundSize),
+      `section title rule should draw a 3px bar in the section hue under the title: ${JSON.stringify(rule)}`
+    );
+  }
   assert.ok(
     result.markerWidths.every((width) => Math.round(width) === 12),
     'rail markers should match the shared 12px marker size'
@@ -2100,13 +2447,28 @@ async function assertHome(page: Page) {
       !result.heroContactText.includes('hometown'),
     'hero metadata should only keep contact links'
   );
-  assert.deepEqual(result.heroContactLabels, [
-    'Email',
+  assert.deepEqual(result.heroContactLabels.map(visibleLinkText), [
+    'Email (copy)',
     'LinkedIn',
     'GitHub',
     'X',
     'Scholar',
   ]);
+  assert.equal(
+    result.heroContactEmailCopyLabel,
+    '(copy)',
+    'the Email link should mark its copy action in a data-copy-label span'
+  );
+  assert.equal(
+    result.heroContactEmailCopyText,
+    profile.email,
+    'the Email link should carry the address to copy'
+  );
+  assert.equal(
+    result.heroContactEmailHref,
+    `mailto:${profile.email}`,
+    'the Email link should stay a mailto link without JavaScript'
+  );
   for (const copy of expectedHeroParagraphs) {
     assert.ok(result.bodyText.includes(copy), `hero should include: ${copy}`);
   }
@@ -2131,6 +2493,38 @@ async function assertHome(page: Page) {
     'light',
     'theme toggle should show only the current theme name as text'
   );
+  assert.equal(
+    result.themeToggleHasAriaLabel,
+    false,
+    'theme toggle should be named by its text, not an aria-label'
+  );
+  assert.ok(
+    result.themeToggleSrOnlyPrefix === 'Theme: ' &&
+      result.themeToggleSrOnlyIsFirst &&
+      result.themeToggleAccessibleText === 'Theme: light',
+    `theme toggle should read "Theme: light" to screen readers: ${result.themeToggleAccessibleText}`
+  );
+  assert.equal(
+    result.themeToggleColor,
+    result.mutedToken,
+    'idle theme toggle should use the muted foreground color'
+  );
+  assert.equal(
+    result.wordmarkTagName,
+    'NAV',
+    'wordmark should be a navigation landmark'
+  );
+  assert.equal(result.wordmarkAriaLabel, 'Site');
+  assert.deepEqual(
+    result.wordmarkLinkColors,
+    [result.redToken, result.mutedToken],
+    'home wordmark should color the active link red and the idle link muted'
+  );
+  assert.equal(
+    result.wordmarkSeparatorColor,
+    result.mutedToken,
+    'wordmark separator should use the muted foreground color'
+  );
   assert.ok(
     !result.themeToggleClassName.includes('hover:') &&
       !result.themeToggleClassName.includes('active:'),
@@ -2143,7 +2537,7 @@ async function assertHome(page: Page) {
   );
   assert.deepEqual(
     result.wordmarkLinkTextStyles.map((item: { text: string }) => item.text),
-    ['islam', 'blog'],
+    ['islam tayeb', 'blog'],
     'wordmark should render only the label text through the ROYB underline primitive'
   );
   assert.ok(
@@ -2292,6 +2686,11 @@ async function assertHome(page: Page) {
     'advisor labels should sit after the organization without slash separators'
   );
   assert.ok(!research?.text.includes('incoming Aug 2026'));
+  assert.ok(
+    research?.text.includes('Jan 2027 - Present') &&
+      !research?.text.includes('Incoming Jan 2027'),
+    'the LatchBio row should read as a current role'
+  );
   assert.ok(research?.text.includes('Aug 2025 - Present'));
   assert.ok(!research?.text.includes('Aug 2025 - present'));
   assert.ok(
@@ -2353,7 +2752,7 @@ async function assertHome(page: Page) {
   assert.ok(
     research?.text.includes('Collabs & Grants: Saudi Aramco') &&
       research?.text.includes(
-        'Outputs: 3 publications @ Q1 journals in applied ML, organic synthesis, and a review'
+        'Outputs: 3 publications in top-quartile journals in applied ML, organic synthesis, and a review'
       ) &&
       ['applied ML', 'organic synthesis', 'a review'].every((text) =>
         result.experienceLinks.some((link) => link.text === text)
@@ -2365,12 +2764,27 @@ async function assertHome(page: Page) {
   assert.ok(!result.bodyText.includes('Romero Lab'));
   assert.ok(!result.bodyText.includes('PI '));
 
-  assert.equal(engineering?.expanded, 'false');
-  assert.equal(engineering?.rows, 0, 'engineering should default collapsed');
+  assert.equal(
+    engineering?.expanded,
+    'true',
+    'engineering should default open'
+  );
+  assert.equal(engineering?.rows, 1, 'engineering should show its newest row');
   assert.equal(
     engineering?.hasShowMore,
-    false,
-    'engineering should not show more'
+    true,
+    'engineering should offer show more for its other rows'
+  );
+  assert.ok(
+    engineering?.visibleTitles.length === 1 &&
+      engineering.visibleTitles[0].startsWith('Soff'),
+    `engineering should show the Soff row first: ${engineering?.visibleTitles.join(' | ')}`
+  );
+  assert.ok(
+    engineering?.text.includes(
+      'Automated literature review agents + venous thromboembolism (VTE) detection'
+    ),
+    'the DIHI row should spell out VTE'
   );
   assert.deepEqual(
     result.experienceLineLabels,
@@ -2482,6 +2896,11 @@ async function assertHome(page: Page) {
     incomingDots.every((dot) => dot.className.includes('text-roy-o')),
     'incoming org marks should be solid orange, not hollow'
   );
+  assert.ok(
+    experienceDots[0] === presentDots[0] &&
+      experienceDots[0].className.includes('text-roy-o'),
+    'the first experience row (LatchBio) should carry the present-state orange mark'
+  );
   assert.ok(presentDots.every((dot) => dot.className.includes('text-roy-o')));
   assert.ok(
     endedDots.every((dot) => dot.className.includes('text-foreground/75'))
@@ -2535,6 +2954,24 @@ async function assertHome(page: Page) {
     result.writingDates.every((date) => /^[A-Z][a-z]{2} \d{4}$/.test(date)),
     'home writing dates should use month-year only'
   );
+  assert.ok(
+    result.railMetaLayouts.length >= 10 &&
+      result.railMetaLayouts.every(
+        (meta) => meta.isFirstChild && meta.titleFollows
+      ),
+    'every rail row should put its date before its title in the markup'
+  );
+  for (const meta of result.railMetaLayouts) {
+    assert.ok(
+      meta.wrapDisplay === 'grid' &&
+        meta.whiteSpace === 'nowrap' &&
+        Math.abs(meta.topDelta) <= 1 &&
+        Math.abs(meta.gapAfterTitle - 12) <= 1 &&
+        Math.abs(meta.rightDelta) <= 1 &&
+        Math.abs(meta.titleLeftDelta) <= 1,
+      `desktop rail rows should keep the title left and the date right on one grid row: ${JSON.stringify(meta)}`
+    );
+  }
   assert.equal(
     result.writingDescriptionCount,
     0,
@@ -2665,7 +3102,7 @@ async function assertHome(page: Page) {
     'publication type and journal should match publication date color'
   );
   assert.deepEqual(result.publicationMetaLineTexts, [
-    'Pre-print',
+    'Preprint',
     'Research Article / Journal of Environmental Chemical Engineering',
     'Research Article / Journal of CO2 Utilization',
   ]);
@@ -2810,18 +3247,62 @@ async function assertHome(page: Page) {
   assert.ok(result.bodyText.includes('show more on Scholar...'));
   assert.ok(result.bodyText.includes('show more on blog...'));
   assert.equal(result.footerUpdateText, `Last updated ${lastUpdated}`);
-  assert.ok(result.footerQuoteText.includes('plz enjoy game'));
-  assert.ok(result.footerQuoteText.includes('rrtyui'));
+  assert.equal(
+    result.footerQuoteExists,
+    false,
+    'footer should no longer render the quote'
+  );
+  assert.ok(
+    !result.footerText.includes('plz enjoy game') &&
+      !result.footerText.includes('rrtyui'),
+    'footer should not keep the quote text'
+  );
+  assert.equal(
+    result.footerText,
+    `Last updated ${lastUpdated}Email · LinkedIn · GitHub · X · Scholar`,
+    'footer should hold only the update date and the contact links'
+  );
+  assert.equal(
+    result.footerContactText,
+    'Email · LinkedIn · GitHub · X · Scholar'
+  );
+  assert.deepEqual(
+    result.footerContactLinks.map((link) => link.text),
+    ['Email', 'LinkedIn', 'GitHub', 'X', 'Scholar']
+  );
+  assert.deepEqual(
+    result.footerContactLinks.map((link) => link.href),
+    contactLinks.map((link) => link.href),
+    'footer contact links should point at the shared contact destinations'
+  );
+  assert.ok(
+    result.footerContactLinks.every((link) => link.color === result.mutedToken),
+    'footer contact links should use the muted foreground color'
+  );
+  assert.deepEqual(
+    result.footerRowLineHeights,
+    ['24px', '24px'],
+    'footer rows should use 24px lines'
+  );
+  assert.deepEqual(
+    result.footerRowHeights,
+    [24, 24],
+    'footer date and links should each stay on one 24px line'
+  );
   assert.ok(!result.footerText.includes('Links:'));
   assert.equal(result.footerUpdateWhiteSpace, 'nowrap');
-  assert.equal(result.footerQuoteTextAlign, 'right');
   assert.ok(
     Math.abs(result.footerLeft - result.footerUpdateLeft) <= 1,
     'footer update text should sit at the left edge'
   );
   assert.ok(
-    Math.abs(result.footerRight - result.footerQuoteRight) <= 1,
-    'footer quote should sit at the right edge'
+    Math.abs(result.footerRight - result.footerContactRight) <= 1,
+    'footer contact links should sit at the right edge on desktop'
+  );
+  assert.ok(
+    Math.abs(result.footerContactTop - result.footerUpdateTop) <= 1 &&
+      result.footerContactLeft > result.footerUpdateRight,
+    'desktop footer should keep the date and the links on one row'
   );
 }
 
@@ -2954,13 +3435,24 @@ async function assertMobileHeroContactUnderStory(page: Page) {
       height: portraitRect?.height ?? 0,
       contactTopGap:
         (contactDetailsRect?.top ?? 0) - (heroContactMobileRect?.top ?? 0),
-      contactLabel:
-        heroContactDetails
-          ?.querySelector('span')
-          ?.textContent?.replace(/\s+/g, ' ')
-          .trim() ?? '',
+      contactDetailsTagName: heroContactDetails?.tagName ?? '',
+      contactDetailsLineHeight: heroContactDetails
+        ? getComputedStyle(heroContactDetails).lineHeight
+        : '',
+      contactItemHeights: [
+        ...(heroContactDetails?.querySelectorAll<HTMLElement>('li') ?? []),
+      ].map((item) => item.getBoundingClientRect().height),
+      contactTexts: [...(heroContactDetails?.children ?? [])].map(
+        (item) => item.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+      ),
+      storyParagraphCount: heroStory?.querySelectorAll('p').length ?? 0,
+      contactNewsGap:
+        (heroSection
+          ?.querySelector<HTMLElement>('[data-testid="hero-news"]')
+          ?.getBoundingClientRect().top ?? 0) -
+        (heroContactMobileRect?.bottom ?? 0),
       contactLinks: [...(heroContactDetails?.querySelectorAll('a') ?? [])].map(
-        (link) => link.textContent?.trim() ?? ''
+        (link) => link.textContent?.replace(/\s+/g, ' ').trim() ?? ''
       ),
     };
   });
@@ -2989,9 +3481,33 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     Math.abs(result.contactTopGap) <= 1,
     `mobile contact should start without a hidden portrait gap: ${result.contactTopGap}`
   );
-  assert.equal(result.contactLabel, 'contact');
-  assert.deepEqual(result.contactLinks, [
-    'Email',
+  assert.equal(
+    result.contactDetailsTagName,
+    'UL',
+    'mobile contact block should be the link list itself'
+  );
+  assert.deepEqual(
+    result.contactTexts.map((text) => visibleLinkText(text.replace(/,$/, ''))),
+    ['Email (copy)', 'LinkedIn', 'GitHub', 'X', 'Scholar'],
+    'mobile contact block should hold only the links, with no grey contact label'
+  );
+  assert.equal(result.contactDetailsLineHeight, '24px');
+  assert.ok(
+    result.contactItemHeights.length === 5 &&
+      result.contactItemHeights.every((height) => height === 24),
+    `mobile contact links should sit in 24px rows: ${result.contactItemHeights.join(', ')}`
+  );
+  assert.equal(
+    result.storyParagraphCount,
+    4,
+    'mobile contact should follow all four story paragraphs'
+  );
+  assert.ok(
+    result.contactNewsGap >= 11 && result.contactNewsGap <= 13,
+    `mobile contact should sit directly above the news rows: ${result.contactNewsGap}`
+  );
+  assert.deepEqual(result.contactLinks.map(visibleLinkText), [
+    'Email (copy)',
     'LinkedIn',
     'GitHub',
     'X',
@@ -3038,32 +3554,83 @@ async function assertMobileRailDescriptionsWrap(page: Page) {
   );
 }
 
+// On phones a rail date floats at the top right on one line and the title
+// wraps around it, running the full row width once it is past the date.
 async function assertMobileRailDateLayout({
   page,
   selector,
   label,
   singleLineDates = [],
-  requireActualWrap = false,
+  requireTitleUnderDate = false,
 }: {
   page: Page;
   selector: string;
   label: string;
   singleLineDates?: string[];
-  requireActualWrap?: boolean;
+  requireTitleUnderDate?: boolean;
 }) {
   const result = await page.evaluate((selector) => {
     const dates = [...document.querySelectorAll<HTMLElement>(selector)].map(
       (date) => {
         const style = getComputedStyle(date);
         const rect = date.getBoundingClientRect();
+        const wrap = date.parentElement;
+        const wrapRect = wrap?.getBoundingClientRect();
+        const title = date.nextElementSibling as HTMLElement | null;
+        const titleRect = title?.getBoundingClientRect();
+        // Visible text only: a screen-reader-only note is clipped to 1px
+        // but its text node still reports a full-size box.
+        const titleLineRects: DOMRect[] = [];
+        const walker = title
+          ? document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+          : null;
+
+        for (let node = walker?.nextNode(); node; node = walker?.nextNode()) {
+          if (node.parentElement?.closest('.sr-only')) continue;
+
+          const range = document.createRange();
+
+          range.selectNodeContents(node);
+          titleLineRects.push(
+            ...[...range.getClientRects()].filter(
+              (lineRect) => lineRect.width > 1 && lineRect.height > 1
+            )
+          );
+        }
 
         return {
           text: date.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+          // Rows in closed groups or past "show more..." are unrendered.
+          visible: date.checkVisibility(),
           whiteSpace: style.whiteSpace,
-          minWidth: style.minWidth,
+          float: style.float,
+          marginLeft: style.marginLeft,
           maxWidth: style.maxWidth,
           height: rect.height,
           lineHeight: Number.parseFloat(style.lineHeight),
+          wrapDisplay: wrap ? getComputedStyle(wrap).display : '',
+          isFirstChild: wrap?.firstElementChild === date,
+          titleIsNext: Boolean(
+            title?.matches(
+              '[data-testid="rail-title"], [data-testid="publication-title-wrap"]'
+            )
+          ),
+          titleDisplay: title ? getComputedStyle(title).display : '',
+          topDelta: rect.top - (wrapRect?.top ?? 0),
+          rightDelta: (wrapRect?.right ?? 0) - rect.right,
+          titleLeftDelta: (titleRect?.left ?? 0) - (wrapRect?.left ?? 0),
+          titleRightDelta: (wrapRect?.right ?? 0) - (titleRect?.right ?? 0),
+          titleOverlapsDate: titleLineRects.some(
+            (lineRect) =>
+              lineRect.right > rect.left + 0.5 &&
+              lineRect.top < rect.bottom - 0.5 &&
+              lineRect.bottom > rect.top + 0.5
+          ),
+          titleRunsUnderDate: titleLineRects.some(
+            (lineRect) =>
+              lineRect.top >= rect.bottom - 0.5 &&
+              lineRect.right > rect.left + 0.5
+          ),
         };
       }
     );
@@ -3075,37 +3642,146 @@ async function assertMobileRailDateLayout({
     };
   }, selector);
 
-  assert.ok(result.dates.length > 0, `${label} should render`);
-  assert.ok(
-    result.dates.every(
-      (date) =>
-        date.whiteSpace === 'normal' &&
-        date.minWidth !== '0px' &&
-        date.maxWidth !== 'none'
-    ),
-    `${label} should use balanced mobile metadata sizing`
-  );
+  const visibleDates = result.dates.filter((date) => date.visible);
+
+  assert.ok(visibleDates.length > 0, `${label} should render`);
+  for (const date of result.dates) {
+    assert.ok(
+      date.isFirstChild && date.titleIsNext,
+      `${label} should come before the title in the markup: ${date.text}`
+    );
+    assert.ok(
+      date.float === 'right' &&
+        date.whiteSpace === 'nowrap' &&
+        date.marginLeft === '12px' &&
+        date.maxWidth === '100%',
+      `${label} should float right on one unbroken line: ${JSON.stringify(date)}`
+    );
+  }
+  for (const date of visibleDates) {
+    assert.ok(
+      date.wrapDisplay === 'flow-root',
+      `${label} row should contain its floated date: ${JSON.stringify(date)}`
+    );
+    assert.ok(
+      date.lineHeight > 0 && date.height <= date.lineHeight * 1.5,
+      `${label} should keep ${date.text} on one line`
+    );
+    assert.ok(
+      Math.abs(date.topDelta) <= 1 && Math.abs(date.rightDelta) <= 1,
+      `${label} should sit at the top right of its row: ${JSON.stringify(date)}`
+    );
+    assert.ok(
+      date.titleDisplay === 'block' &&
+        Math.abs(date.titleLeftDelta) <= 1 &&
+        Math.abs(date.titleRightDelta) <= 1,
+      `${label} title should be a full-width block the date floats inside: ${JSON.stringify(date)}`
+    );
+    assert.ok(
+      !date.titleOverlapsDate,
+      `${label} title text should wrap around ${date.text}, not run into it`
+    );
+  }
   assert.ok(
     result.documentScrollWidth <= result.documentClientWidth + 1,
     `${label} should not cause horizontal overflow: ${result.documentScrollWidth} / ${result.documentClientWidth}`
   );
 
   for (const text of singleLineDates) {
-    const date = result.dates.find((candidate) => candidate.text === text);
-
-    assert.ok(date, `${label} should include ${text}`);
     assert.ok(
-      date.lineHeight > 0 && date.height <= date.lineHeight * 1.5,
-      `${label} should keep ${text} on one line when space is available`
+      result.dates.some((candidate) => candidate.text === text),
+      `${label} should include ${text}`
     );
   }
 
-  if (requireActualWrap) {
+  if (requireTitleUnderDate) {
     assert.ok(
-      result.dates.some(
-        (date) => date.lineHeight > 0 && date.height > date.lineHeight * 1.5
+      visibleDates.some((date) => date.titleRunsUnderDate),
+      `${label} should let at least one long title wrap under its date at full width`
+    );
+  }
+}
+
+// On phones each news date sits on its own line under the sentence.
+async function assertMobileNewsDates(page: Page) {
+  const rows = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="hero-news-row"]'
       ),
-      `${label} should allow at least one long date to wrap`
+    ].map((row) => {
+      const meta = row.querySelector<HTMLElement>('[data-testid="rail-meta"]');
+      const title = row.querySelector<HTMLElement>(
+        '[data-testid="rail-title"]'
+      );
+      const metaRect = meta?.getBoundingClientRect();
+      const titleRect = title?.getBoundingClientRect();
+      const metaStyle = meta ? getComputedStyle(meta) : null;
+
+      return {
+        text: meta?.textContent?.trim() ?? '',
+        metaFirstInMarkup: meta?.nextElementSibling === title,
+        wrapDisplay: meta?.parentElement
+          ? getComputedStyle(meta.parentElement).display
+          : '',
+        float: metaStyle?.float ?? '',
+        textAlign: metaStyle?.textAlign ?? '',
+        gap: (metaRect?.top ?? 0) - (titleRect?.bottom ?? 0),
+        leftDelta: (metaRect?.left ?? 0) - (titleRect?.left ?? 0),
+        height: metaRect?.height ?? 0,
+        lineHeight: Number.parseFloat(metaStyle?.lineHeight ?? '0'),
+      };
+    })
+  );
+
+  assert.equal(rows.length, 3, 'mobile hero should render three news rows');
+  for (const row of rows) {
+    assert.ok(
+      row.metaFirstInMarkup &&
+        row.wrapDisplay === 'flex' &&
+        row.float === 'none' &&
+        Math.abs(row.gap - 4) <= 0.5 &&
+        Math.abs(row.leftDelta) <= 0.5 &&
+        (row.textAlign === 'left' || row.textAlign === 'start') &&
+        row.height <= row.lineHeight * 1.5,
+      `mobile news date should sit on its own left-aligned line 4px under the sentence: ${JSON.stringify(row)}`
+    );
+  }
+}
+
+// On phones the publication title, authors, and venue are plain blocks so the
+// title can wrap around the floated date; 2px separates the lines.
+async function assertMobilePublicationStack(page: Page) {
+  const stacks = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '#publications [data-testid="publication-title-wrap"] > span'
+      ),
+    ].map((stack) => {
+      const children = [...stack.children] as HTMLElement[];
+
+      return {
+        display: getComputedStyle(stack).display,
+        childDisplays: children.map((child) => getComputedStyle(child).display),
+        gaps: children
+          .slice(1)
+          .map(
+            (child, index) =>
+              child.getBoundingClientRect().top -
+              children[index].getBoundingClientRect().bottom
+          ),
+      };
+    })
+  );
+
+  assert.equal(stacks.length, 3, 'mobile publications should render');
+  for (const stack of stacks) {
+    assert.ok(
+      stack.display === 'block' &&
+        stack.childDisplays.length === 3 &&
+        stack.childDisplays.every((display) => display === 'block') &&
+        stack.gaps.every((gap) => Math.abs(gap - 2) <= 0.5),
+      `mobile publication title/authors/venue should be blocks 2px apart: ${JSON.stringify(stack)}`
     );
   }
 }
@@ -3118,47 +3794,92 @@ async function assertMobileFooterAlignment(page: Page) {
     const update = footer?.querySelector<HTMLElement>(
       '[data-testid="site-footer-updated"]'
     );
-    const quote = footer?.querySelector<HTMLElement>(
-      '[data-testid="site-footer-quote"]'
+    const contact = footer?.querySelector<HTMLElement>(
+      '[data-testid="site-footer-contact"]'
     );
     const updateStyle = update ? getComputedStyle(update) : null;
-    const quoteStyle = quote ? getComputedStyle(quote) : null;
+    const contactStyle = contact ? getComputedStyle(contact) : null;
     const footerRect = footer?.getBoundingClientRect();
     const updateRect = update?.getBoundingClientRect();
+    const contactRect = contact?.getBoundingClientRect();
+    const visibleContact = contact?.cloneNode(true) as HTMLElement | undefined;
+
+    for (const hidden of visibleContact?.querySelectorAll('.sr-only') ?? []) {
+      hidden.remove();
+    }
 
     return {
       footerClientWidth: footer?.clientWidth ?? 0,
       footerScrollWidth: footer?.scrollWidth ?? 0,
-      footerVisibleText: footer?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
+      documentClientWidth: document.documentElement.clientWidth,
+      documentScrollWidth: document.documentElement.scrollWidth,
+      quoteExists: Boolean(
+        footer?.querySelector('[data-testid="site-footer-quote"]')
+      ),
+      footerText: footer?.textContent ?? '',
       footerLeft: footerRect?.left ?? 0,
+      footerRight: footerRect?.right ?? 0,
       updateLeft: updateRect?.left ?? 0,
+      updateBottom: updateRect?.bottom ?? 0,
       updateHeight: updateRect?.height ?? 0,
       updateText: update?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
       updateFontSize: Number.parseFloat(updateStyle?.fontSize ?? '0'),
       updateLineHeight: Number.parseFloat(updateStyle?.lineHeight ?? '0'),
       updateWhiteSpace: updateStyle?.whiteSpace ?? '',
-      quoteDisplay: quoteStyle?.display ?? '',
+      contactText:
+        visibleContact?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      contactLeft: contactRect?.left ?? 0,
+      // The span is as wide as the footer; its unbroken text can run past it.
+      contactRight:
+        [...(contact?.querySelectorAll('a') ?? [])]
+          .at(-1)
+          ?.getBoundingClientRect().right ?? 0,
+      contactTop: contactRect?.top ?? 0,
+      contactHeight: contactRect?.height ?? 0,
+      contactFontSize: Number.parseFloat(contactStyle?.fontSize ?? '0'),
+      contactLineHeight: Number.parseFloat(contactStyle?.lineHeight ?? '0'),
     };
   });
 
   assert.ok(
-    result.footerScrollWidth <= result.footerClientWidth + 1,
-    `mobile footer should not overflow horizontally: ${result.footerScrollWidth} / ${result.footerClientWidth}`
+    result.footerScrollWidth <= result.footerClientWidth + 1 &&
+      result.documentScrollWidth <= result.documentClientWidth + 1 &&
+      result.contactRight <= result.footerRight + 1,
+    `mobile footer should not overflow horizontally: footer ${result.footerScrollWidth} / ${result.footerClientWidth}, page ${result.documentScrollWidth} / ${result.documentClientWidth}, links end at ${result.contactRight} of ${result.footerRight}`
   );
   assert.equal(result.updateWhiteSpace, 'nowrap');
   assert.equal(result.updateText, `Last updated ${lastUpdated}`);
   assert.equal(result.updateFontSize, 14);
-  assert.equal(result.footerVisibleText, `Last updated ${lastUpdated}`);
-  assert.equal(result.quoteDisplay, 'none');
-  assert.ok(!result.footerVisibleText.includes('plz enjoy game'));
-  assert.ok(!result.footerVisibleText.includes('rrtyui'));
+  assert.equal(result.contactFontSize, 14);
+  assert.equal(result.contactText, 'Email · LinkedIn · GitHub · X · Scholar');
+  assert.equal(result.quoteExists, false, 'footer quote should be gone');
+  assert.ok(!result.footerText.includes('plz enjoy game'));
+  assert.ok(!result.footerText.includes('rrtyui'));
   assert.ok(
     Math.abs(result.footerLeft - result.updateLeft) <= 1,
     'mobile footer update should stay on the left edge'
   );
+  assert.equal(
+    result.updateLineHeight,
+    24,
+    'footer rows should use 24px lines'
+  );
+  assert.equal(result.contactLineHeight, 24);
   assert.ok(
     result.updateHeight <= result.updateLineHeight * 1.25,
     `mobile footer update should stay one line: ${result.updateHeight} / ${result.updateLineHeight}`
+  );
+  assert.ok(
+    Math.abs(result.contactTop - result.updateBottom) <= 1 &&
+      Math.abs(result.contactLeft - result.footerLeft) <= 1,
+    `mobile footer links should sit on a second line under the date, on the left edge: top ${result.contactTop} vs ${result.updateBottom}`
+  );
+  // The five links need 329px: one line on ordinary phones, two on the
+  // narrowest, never clipped (the overflow check above).
+  const footerLinkLines = result.footerClientWidth >= 329 ? 1 : 2;
+  assert.ok(
+    result.contactHeight <= result.contactLineHeight * (footerLinkLines + 0.25),
+    `mobile footer links should fit ${footerLinkLines} line(s): ${result.contactHeight} / ${result.contactLineHeight}`
   );
 }
 
@@ -3237,7 +3958,9 @@ async function assertWrappedInlineHighlight({
 async function assertMobileHomeWrappedHighlights(page: Page) {
   // The longest advisor title sits past research's visible count, so reveal
   // the older rows for this check and hide them again after.
-  const researchMore = page.getByTestId('experience-more-control');
+  const researchMore = page
+    .locator('[data-testid="experience-group"][data-group="research"]')
+    .getByTestId('experience-more-control');
 
   await researchMore.click();
   await assertWrappedInlineHighlight({
@@ -3264,7 +3987,9 @@ async function assertMobileHomeWrappedHighlights(page: Page) {
 async function assertMobileBlogWrappedHighlight(page: Page) {
   await assertWrappedInlineHighlight({
     page,
-    selector: 'a[href="/blog/osu-and-fingerspitzengefuhl"]',
+    // The longest title: with the date floated, shorter ones now fit on one
+    // line at 390px.
+    selector: '#posts a[href="/blog/one-to-zero"]',
     label: 'mobile blog index title',
     colorVariable: 'var(--roy-b)',
   });
@@ -3602,7 +4327,10 @@ async function assertExperienceTitleHoverColors(page: Page) {
   await researchTitle.locator('[data-testid="advisor-label"]').hover();
   const researchHover = await readHover();
 
-  assert.equal(researchHover.text, 'Duke University Matthew Lentz');
+  assert.equal(
+    visibleLinkText(researchHover.text),
+    'Duke University Matthew Lentz'
+  );
   assert.equal(researchHover.titleColor, researchHover.orangeToken);
   assert.equal(researchHover.advisorColor, researchHover.orangeToken);
 
@@ -3624,14 +4352,20 @@ async function assertExperienceTitleHoverColors(page: Page) {
   // label, as one inline underlined run with a single breakable space.
   assert.equal(teachingSeparator.tagName, 'A');
   assert.ok(teachingSeparator.className.includes('royb-link'));
-  assert.equal(teachingSeparator.rawText, 'Operating Systems Matthew Lentz');
+  assert.equal(
+    teachingSeparator.rawText,
+    `Operating Systems Matthew Lentz${newTabNote}`
+  );
   assert.equal(teachingSeparator.whiteSpace, 'break-spaces');
   assert.equal(teachingSeparator.decoration, 'underline');
 
   await teachingTitle.locator('[data-testid="advisor-label"]').hover();
   const teachingHover = await readHover();
 
-  assert.equal(teachingHover.text, 'Operating Systems Matthew Lentz');
+  assert.equal(
+    visibleLinkText(teachingHover.text),
+    'Operating Systems Matthew Lentz'
+  );
   assert.equal(teachingHover.titleColor, teachingHover.orangeToken);
   assert.equal(teachingHover.advisorColor, teachingHover.orangeToken);
 
@@ -3762,6 +4496,132 @@ async function assertWordmarkHoverHighlight(page: Page) {
   assert.equal(result.iconDecoration, 'none');
 }
 
+// One global keyboard ring: a 2px ink outline, 2px off the control.
+async function assertKeyboardFocus(page: Page) {
+  const html = await page.content();
+
+  assert.ok(
+    !html.includes('focus-visible:ring') && !html.includes('ring-ring'),
+    'controls should rely on the global focus ring, not per-control ring classes'
+  );
+
+  const readFocus = () =>
+    page.evaluate(() => {
+      const element = document.activeElement as HTMLElement;
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      const label =
+        element.querySelector<HTMLElement>('.royb-link-highlight') ?? element;
+      const labelStyle = getComputedStyle(label);
+      const probe = document.createElement('span');
+
+      probe.style.color = 'var(--foreground)';
+      probe.style.backgroundColor = 'var(--section-color)';
+      element.append(probe);
+      const foreground = getComputedStyle(probe).color;
+      const sectionColor = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+
+      return {
+        tagName: element.tagName,
+        className: element.className,
+        text: element.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        focusVisible: element.matches(':focus-visible'),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+        outlineColor: style.outlineColor,
+        outlineOffset: style.outlineOffset,
+        foreground,
+        sectionColor,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        labelBoxShadow: labelStyle.boxShadow,
+        labelColor: labelStyle.color,
+        labelDecoration: labelStyle.textDecorationLine,
+      };
+    });
+  const assertRing = (
+    focus: Awaited<ReturnType<typeof readFocus>>,
+    label: string
+  ) => {
+    assert.ok(focus.focusVisible, `${label} should take keyboard focus`);
+    assert.ok(
+      focus.outlineStyle === 'solid' &&
+        focus.outlineWidth === '2px' &&
+        focus.outlineOffset === '2px' &&
+        focus.outlineColor === focus.foreground,
+      `${label} should show the 2px ink focus ring, offset 2px: ${JSON.stringify(focus)}`
+    );
+  };
+
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.keyboard.press('Tab');
+
+  const skipLink = await readFocus();
+
+  assert.ok(
+    skipLink.className.includes('skip-link') &&
+      skipLink.text === 'Skip to content',
+    `the first Tab stop should be the skip link: ${skipLink.text}`
+  );
+  assertRing(skipLink, 'skip link');
+  assert.ok(
+    skipLink.left === 8 && skipLink.top === 8 && skipLink.width > 0,
+    `focused skip link should be pinned to the top-left corner: ${skipLink.left}, ${skipLink.top}`
+  );
+
+  await page.keyboard.press('Tab');
+
+  const wordmarkLink = await readFocus();
+
+  assert.equal(
+    wordmarkLink.text,
+    'islam tayeb',
+    'the second Tab stop should be the wordmark home link'
+  );
+  assertRing(wordmarkLink, 'wordmark link');
+  assert.ok(
+    wordmarkLink.labelBoxShadow.includes('inset') &&
+      wordmarkLink.labelDecoration === 'none',
+    'focused wordmark link should highlight its label like hover'
+  );
+
+  await page.getByTestId('theme-toggle').focus();
+  assertRing(await readFocus(), 'theme toggle');
+
+  await page.locator('[data-testid="experience-group-toggle"]').first().focus();
+  assertRing(await readFocus(), 'experience group toggle');
+
+  await page
+    .locator('[data-testid="hero-story"] a.royb-link.royb-link-highlight')
+    .first()
+    .focus();
+
+  const heroLink = await readFocus();
+
+  assertRing(heroLink, 'hero story link');
+  assert.ok(
+    heroLink.labelBoxShadow.includes('inset') &&
+      heroLink.labelColor === heroLink.sectionColor &&
+      heroLink.labelDecoration === 'none',
+    `a focused plain link should take the hover highlight state: ${JSON.stringify(heroLink)}`
+  );
+
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+
+  const skipLinkRightAfterBlur = await page.evaluate(
+    () =>
+      document.querySelector('.skip-link')?.getBoundingClientRect().right ?? 0
+  );
+
+  assert.ok(
+    skipLinkRightAfterBlur < 0,
+    'skip link should go back off screen once it loses focus'
+  );
+}
+
 async function assertExperienceInteractions(page: Page) {
   const groupRows = async (group: string) =>
     page
@@ -3770,7 +4630,7 @@ async function assertExperienceInteractions(page: Page) {
       .count();
 
   assert.equal(await groupRows('research'), 3);
-  assert.equal(await groupRows('engineering'), 0);
+  assert.equal(await groupRows('engineering'), 1);
   assert.equal(await groupRows('teaching'), 0);
 
   const researchGroup = page.locator(
@@ -3817,8 +4677,45 @@ async function assertExperienceInteractions(page: Page) {
   const engineeringGroup = page.locator(
     '[data-testid="experience-group"][data-group="engineering"]'
   );
+  const engineeringMore = engineeringGroup.getByTestId(
+    'experience-more-control'
+  );
+
   await engineeringGroup.getByTestId('experience-group-toggle').click();
-  assert.equal(await groupRows('engineering'), 3);
+  assert.equal(
+    await groupRows('engineering'),
+    0,
+    'the engineering toggle should close the default-open group'
+  );
+  await engineeringGroup.getByTestId('experience-group-toggle').click();
+  assert.equal(await groupRows('engineering'), 1);
+  assert.equal((await engineeringMore.innerText()).trim(), 'show more...');
+  await engineeringMore.click();
+  assert.equal(
+    await groupRows('engineering'),
+    3,
+    'show more should reveal the other two engineering rows'
+  );
+  assert.equal((await engineeringMore.innerText()).trim(), 'show less...');
+  assert.deepEqual(
+    await engineeringGroup
+      .locator('li > [data-testid="rail-connector"]')
+      .evaluateAll((connectors) =>
+        connectors.map((connector) =>
+          getComputedStyle(connector).backgroundImage.includes(
+            'repeating-linear-gradient'
+          )
+        )
+      ),
+    [false, false, true],
+    'with every engineering row showing, only the last connector should be dashed'
+  );
+  await engineeringMore.click();
+  assert.equal(
+    await groupRows('engineering'),
+    1,
+    'show less should hide the older engineering rows again'
+  );
   assert.equal(await groupRows('research'), 3);
   const engineeringText = (await engineeringGroup.textContent()) ?? '';
   assert.ok(engineeringText.includes('Duke Impact Investing Group'));
@@ -3833,8 +4730,8 @@ async function assertExperienceInteractions(page: Page) {
     .getByTestId('experience-more-control');
   assert.equal(
     await page.getByTestId('experience-more-control').count(),
-    1,
-    'only research should render a show more control'
+    2,
+    'only research and engineering should render a show more control'
   );
   assert.equal((await researchMore.innerText()).trim(), 'show more...');
   await researchMore.click();
@@ -3959,7 +4856,8 @@ async function assertExperienceInteractions(page: Page) {
   );
   assert.equal(
     computerSystemsTitleInfo.textContent,
-    'Computer Systems Matthew Lentz'
+    `Computer Systems Matthew Lentz${newTabNote}`,
+    'the title link should read as its visible text plus the new-tab note'
   );
   assert.equal(
     teachingDescriptionLinkCount,
@@ -4096,8 +4994,36 @@ async function assertBlogIndex(page: Page) {
       ...(rail?.querySelectorAll('[data-testid="rail-title"]') ?? []),
     ].map(
       (title) =>
-        title.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+        title.parentElement
+          ?.querySelector(':scope > [data-testid="rail-meta"]')
+          ?.textContent?.replace(/\s+/g, ' ')
+          .trim() ?? ''
     );
+    const titleRule = headingElement?.querySelector<HTMLElement>(
+      ':scope > span[data-testid="section-title-rule"].section-title-rule'
+    );
+    const titleRuleStyle = titleRule ? getComputedStyle(titleRule) : null;
+    const blueRuleProbe = document.createElement('span');
+
+    blueRuleProbe.style.backgroundImage =
+      'linear-gradient(var(--roy-b), var(--roy-b))';
+    document.body.append(blueRuleProbe);
+    const blueRuleBackgroundImage =
+      getComputedStyle(blueRuleProbe).backgroundImage;
+    blueRuleProbe.remove();
+    const mutedProbe = document.createElement('span');
+
+    mutedProbe.style.color = 'var(--muted-foreground)';
+    document.body.append(mutedProbe);
+    const mutedToken = getComputedStyle(mutedProbe).color;
+    mutedProbe.remove();
+    const rssLinks = [
+      ...document.querySelectorAll<HTMLAnchorElement>('#posts header a'),
+    ];
+    const rssLink = rssLinks[0];
+    const rssStyle = rssLink ? getComputedStyle(rssLink) : null;
+    const rssRect = rssLink?.getBoundingClientRect();
+    const headingRect = headingElement?.getBoundingClientRect();
     const externalRows = [
       ...document.querySelectorAll<HTMLElement>(
         '[data-testid="external-writing-row"]'
@@ -4164,6 +5090,42 @@ async function assertBlogIndex(page: Page) {
         (main?.getBoundingClientRect().left ?? 0) +
         Number.parseFloat(mainStyle?.paddingLeft ?? '0'),
       heading,
+      titleRule: {
+        className: titleRule?.className ?? '',
+        text: titleRule?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        display: titleRuleStyle?.display ?? '',
+        backgroundImage: titleRuleStyle?.backgroundImage ?? '',
+        backgroundSize: titleRuleStyle?.backgroundSize ?? '',
+        expectedBackgroundImage: blueRuleBackgroundImage,
+      },
+      mutedToken,
+      rss: {
+        count: rssLinks.length,
+        text: rssLink?.textContent ?? '',
+        href: rssLink?.getAttribute('href') ?? '',
+        target: rssLink?.getAttribute('target') ?? '',
+        insideHeaderRow: rssLink?.parentElement === headerRow,
+        fontFamily: rssStyle?.fontFamily ?? '',
+        fontSize: rssStyle?.fontSize ?? '',
+        color: rssStyle?.color ?? '',
+        textDecorationLine: rssStyle?.textDecorationLine ?? '',
+        rightDelta: (headerRowRect?.right ?? 0) - (rssRect?.right ?? 0),
+        leftOfHeading:
+          (rssRect?.left ?? 0) -
+          (titleRule?.getBoundingClientRect().right ?? 0),
+        sameRow:
+          (rssRect?.top ?? 0) < (headingRect?.bottom ?? 0) &&
+          (rssRect?.bottom ?? 0) > (headingRect?.top ?? 0),
+      },
+      feedLinks: [
+        ...document.head.querySelectorAll<HTMLLinkElement>(
+          'link[rel="alternate"]'
+        ),
+      ].map((link) => [
+        link.getAttribute('type') ?? '',
+        link.getAttribute('href') ?? '',
+      ]),
+      mainText: main?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       headingLeft,
       bodyColor,
       bodyFontFamily: bodyStyle.fontFamily,
@@ -4190,7 +5152,7 @@ async function assertBlogIndex(page: Page) {
         row.textContent?.replace(/\s+/g, ' ').trim()
       ),
       externalRowIndexes: externalRows.map((row) => items.indexOf(row)),
-      externalTitleTexts: externalTitleLinks.map(
+      externalTitleLinkTexts: externalTitleLinks.map(
         (link) => link.textContent?.replace(/\s+/g, ' ').trim() ?? ''
       ),
       blogTitleWeights,
@@ -4232,7 +5194,50 @@ async function assertBlogIndex(page: Page) {
   assert.equal(
     result.headingColor,
     result.markerColor,
-    'blog index title should use the blog section accent color'
+    'blog index title should match its section marker'
+  );
+  assert.equal(
+    result.headingColor,
+    result.bodyColor,
+    'blog index marker and title should be ink, not hue-colored'
+  );
+  assert.ok(
+    result.titleRule.className.includes('section-color-b') &&
+      result.titleRule.text === result.heading &&
+      result.titleRule.display === 'inline-block' &&
+      result.titleRule.backgroundImage ===
+        result.titleRule.expectedBackgroundImage &&
+      / 3px$/.test(result.titleRule.backgroundSize),
+    `blog index title should carry a 3px blue rule under it: ${JSON.stringify(result.titleRule)}`
+  );
+  assert.ok(
+    result.rss.count === 1 &&
+      result.rss.text === 'rss' &&
+      result.rss.href === '/blog/rss.xml' &&
+      result.rss.target === '' &&
+      result.rss.insideHeaderRow,
+    `blog index header should offer one rss link to the RSS feed: ${JSON.stringify(result.rss)}`
+  );
+  assert.ok(
+    result.rss.fontFamily.includes('monospace') &&
+      result.rss.fontSize === '14px' &&
+      result.rss.color === result.mutedToken &&
+      result.rss.textDecorationLine.includes('underline'),
+    `rss link should be a muted mono underlined action: ${JSON.stringify(result.rss)}`
+  );
+  assert.ok(
+    Math.abs(result.rss.rightDelta) <= 1 &&
+      result.rss.leftOfHeading > 0 &&
+      result.rss.sameRow,
+    `rss link should sit right-aligned on the index header row: ${JSON.stringify(result.rss)}`
+  );
+  assert.deepEqual(
+    result.feedLinks,
+    [
+      ['application/atom+xml', '/blog/feed.xml'],
+      ['application/rss+xml', '/blog/rss.xml'],
+    ],
+    'blog index head should advertise the Atom and RSS feeds'
   );
   assert.ok(
     Math.abs(result.sectionLeft - result.mainContentLeft) <= 1,
@@ -4277,8 +5282,14 @@ async function assertBlogIndex(page: Page) {
   assert.equal(result.dotCount, result.itemCount);
   assert.equal(result.connectorCount, result.itemCount - 1);
   assert.deepEqual(
-    result.externalTitleTexts,
+    result.externalTitleLinkTexts.map(visibleLinkText),
     externalWriting.map((item) => item.title)
+  );
+  assert.ok(
+    result.externalTitleLinkTexts.every((text) =>
+      text.endsWith(newTabNote.trim())
+    ),
+    'external writing titles should tell screen readers they open a new tab'
   );
   assert.ok(
     result.blogTitleWeights.every((weight) => weight === 600),
@@ -4364,7 +5375,9 @@ async function assertBlogIndex(page: Page) {
     'blog index highlighted links should share the fragment-aware underline primitive'
   );
   assert.ok(!result.bodyText.includes('Updated'));
-  assert.ok(!result.bodyText.includes('GitHub'));
+  // The footer's contact links name GitHub on every page; the index itself
+  // should still not.
+  assert.ok(!result.mainText.includes('GitHub'));
   assert.ok(
     result.bodyText.includes('Finding the Right Answer Was Never the Point')
   );
@@ -4424,14 +5437,42 @@ async function assertArticle(page: Page) {
     const headerReadingMeta = header?.querySelector<HTMLElement>(
       '[data-testid="blog-article-reading-meta"]'
     );
-    const headerSeparator = header?.querySelector<HTMLElement>(
-      '[data-testid="blog-article-meta-separator"]'
+    const headerMeta = header?.querySelector<HTMLElement>(
+      'p[data-testid="blog-article-meta"]'
+    );
+    const headerMetaRow = headerMeta?.querySelector<HTMLElement>(
+      ':scope > span.article-meta-row'
+    );
+    const headerAuthor = headerMetaRow?.querySelector<HTMLAnchorElement>(
+      'a[data-testid="blog-article-author"]'
+    );
+    // Each item draws its own "·" as ::before, positioned in its left padding.
+    const headerMetaItems = [...(headerMetaRow?.children ?? [])];
+    const headerSeparators = headerMetaItems.map((item) => {
+      const style = getComputedStyle(item, '::before');
+      const rect = item.getBoundingClientRect();
+      const left = rect.left + Number.parseFloat(style.left);
+
+      return {
+        content: style.content,
+        left,
+        right: left + Number.parseFloat(style.width),
+        textLeft:
+          rect.left + Number.parseFloat(getComputedStyle(item).paddingLeft),
+      };
+    });
+    const firstBodyParagraph =
+      document.querySelector<HTMLElement>('.article-prose > p');
+    const firstBodyParagraphStyle = firstBodyParagraph
+      ? getComputedStyle(firstBodyParagraph)
+      : null;
+    const footnoteParagraph = document.querySelector<HTMLElement>(
+      '.article-prose .footnotes p'
     );
     const headerReadingMetaStyle = headerReadingMeta
       ? getComputedStyle(headerReadingMeta)
       : null;
     const headerDateRect = headerDate?.getBoundingClientRect();
-    const headerSeparatorRect = headerSeparator?.getBoundingClientRect();
     const headerReadingMetaRect = headerReadingMeta?.getBoundingClientRect();
     const toc = document.querySelector<HTMLElement>('.article-toc');
     const tocText = toc?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
@@ -4596,7 +5637,47 @@ async function assertArticle(page: Page) {
       headerDateText:
         headerDate?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       headerDateTransform: headerDateStyle?.textTransform ?? '',
-      headerSeparatorText: headerSeparator?.textContent?.trim() ?? '',
+      oldSeparatorElementCount: document.querySelectorAll(
+        '[data-testid="blog-article-meta-separator"]'
+      ).length,
+      headerMetaRowExists: Boolean(headerMetaRow),
+      headerMetaOverflow: headerMeta
+        ? getComputedStyle(headerMeta).overflowX
+        : '',
+      headerMetaLeft: headerMeta?.getBoundingClientRect().left ?? 0,
+      headerMetaItemTags: headerMetaItems.map((item) => item.tagName),
+      headerMetaText:
+        headerMeta?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      headerSeparators,
+      headerAuthorText: headerAuthor?.textContent ?? '',
+      headerAuthorHref: headerAuthor?.getAttribute('href') ?? '',
+      headerAuthorTarget: headerAuthor?.getAttribute('target') ?? '',
+      headerAuthorColor: headerAuthor
+        ? getComputedStyle(headerAuthor).color
+        : '',
+      headerAuthorRight: headerAuthor?.getBoundingClientRect().right ?? 0,
+      headerAuthorInFirstItem:
+        headerAuthor?.parentElement === headerMetaItems[0],
+      bodyColor: getComputedStyle(document.body).color,
+      viewportWidth: window.innerWidth,
+      bodyParagraphFontSize: firstBodyParagraphStyle?.fontSize ?? '',
+      bodyParagraphLineHeight: firstBodyParagraphStyle?.lineHeight ?? '',
+      bodyParagraphTextWrap:
+        firstBodyParagraphStyle?.getPropertyValue('text-wrap-style') ||
+        firstBodyParagraphStyle?.getPropertyValue('text-wrap') ||
+        '',
+      footnoteParagraphFontSize: footnoteParagraph
+        ? getComputedStyle(footnoteParagraph).fontSize
+        : '',
+      footnotesOpacity: footnotesStyle?.opacity ?? '',
+      feedLinks: [
+        ...document.head.querySelectorAll<HTMLLinkElement>(
+          'link[rel="alternate"]'
+        ),
+      ].map((link) => [
+        link.getAttribute('type') ?? '',
+        link.getAttribute('href') ?? '',
+      ]),
       headerReadingMetaText:
         headerReadingMeta?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       headerReadingMetaStyle: {
@@ -4614,16 +5695,25 @@ async function assertArticle(page: Page) {
         color: headerDateStyle?.color ?? '',
       },
       headerMetaOrder: [
+        headerAuthor?.getBoundingClientRect().right ?? 0,
+        headerSeparators[1]?.left ?? 0,
+        headerSeparators[1]?.right ?? 0,
+        headerSeparators[1]?.textLeft ?? 0,
         headerDateRect?.right ?? 0,
-        headerSeparatorRect?.left ?? 0,
-        headerSeparatorRect?.right ?? 0,
-        headerReadingMetaRect?.left ?? 0,
+        headerSeparators[2]?.left ?? 0,
+        headerSeparators[2]?.right ?? 0,
+        headerSeparators[2]?.textLeft ?? 0,
       ],
       headerMetaSameLine:
         !!headerDateRect &&
         !!headerReadingMetaRect &&
         headerReadingMetaRect.top < headerDateRect.bottom &&
         headerDateRect.top < headerReadingMetaRect.bottom,
+      headerAuthorSameLine:
+        !!headerDateRect &&
+        !!headerAuthor &&
+        headerAuthor.getBoundingClientRect().top < headerDateRect.bottom &&
+        headerDateRect.top < headerAuthor.getBoundingClientRect().bottom,
       titleText: title?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       titleLeft: title?.getBoundingClientRect().left ?? 0,
       mainContentLeft,
@@ -4751,7 +5841,77 @@ async function assertArticle(page: Page) {
   assert.equal(result.headerRowGap, 4);
   assert.match(result.headerDateText, /^[A-Z][a-z]{2} \d{2}, \d{4}$/);
   assert.equal(result.headerDateTransform, 'none');
-  assert.equal(result.headerSeparatorText, '·');
+  assert.equal(
+    result.oldSeparatorElementCount,
+    0,
+    'article meta separators should be drawn in CSS, not as elements'
+  );
+  assert.ok(
+    result.headerMetaRowExists && result.headerMetaOverflow === 'hidden',
+    'article meta should wrap one clipped .article-meta-row'
+  );
+  assert.deepEqual(
+    result.headerMetaItemTags,
+    ['SPAN', 'TIME', 'SPAN'],
+    'article meta should read author, date, reading metadata'
+  );
+  assert.equal(
+    result.headerMetaText,
+    `Islam Tayeb${result.headerDateText}${result.headerReadingMetaText}`
+  );
+  assert.ok(
+    result.headerAuthorInFirstItem &&
+      result.headerAuthorText === 'Islam Tayeb' &&
+      result.headerAuthorHref === '/' &&
+      result.headerAuthorTarget === '',
+    'article meta should open with the author name linking home'
+  );
+  assert.equal(
+    result.headerAuthorColor,
+    result.bodyColor,
+    'article author name should be ink'
+  );
+  assert.deepEqual(
+    result.headerSeparators.map((separator) => separator.content),
+    ['"·"', '"·"', '"·"'],
+    'each article meta item should draw its own separator dot'
+  );
+  assert.ok(
+    result.headerSeparators[0].right <= result.headerMetaLeft + 0.5,
+    `the first article meta separator should be clipped off the row start: ${result.headerSeparators[0].right} / ${result.headerMetaLeft}`
+  );
+  assert.ok(
+    result.headerAuthorSameLine,
+    'article author should sit on the date line on desktop'
+  );
+  assert.deepEqual(
+    result.feedLinks,
+    [
+      ['application/atom+xml', '/blog/feed.xml'],
+      ['application/rss+xml', '/blog/rss.xml'],
+    ],
+    'article head should advertise the Atom and RSS feeds'
+  );
+  assert.ok(
+    result.viewportWidth >= 809 &&
+      result.bodyParagraphFontSize === '18px' &&
+      result.bodyParagraphLineHeight === '28.8px',
+    `desktop article body text should be 18px on a 1.6 line: ${result.bodyParagraphFontSize} / ${result.bodyParagraphLineHeight}`
+  );
+  assert.ok(
+    result.bodyParagraphTextWrap.includes('pretty'),
+    `article paragraphs should use text-wrap: pretty: ${result.bodyParagraphTextWrap}`
+  );
+  assert.equal(
+    result.footnoteParagraphFontSize,
+    '14px',
+    'desktop footnote text should stay 14px'
+  );
+  assert.equal(
+    result.footnotesOpacity,
+    '1',
+    'footnotes should not be faded with opacity'
+  );
   assert.match(
     result.headerReadingMetaText,
     /^\d+\.\dK words \(\d+ mins\)$/,
@@ -4769,7 +5929,7 @@ async function assertArticle(page: Page) {
   assert.deepEqual(
     result.headerMetaOrder,
     [...result.headerMetaOrder].sort((left, right) => left - right),
-    `article header should read date, separator, reading metadata: ${result.headerMetaOrder}`
+    `article header should read author, separator, date, separator, reading metadata: ${result.headerMetaOrder}`
   );
   for (const text of ['Time', 'Last updated', 'Code', 'GitHub']) {
     assert.ok(result.tocText.includes(text), `TOC should include ${text}`);
@@ -4991,6 +6151,59 @@ async function assertArticle(page: Page) {
     'dark keycap bottom edge should be darker than the key face'
   );
   assert.match(darkCode.kbdBoxShadow, /rgba\(0, 0, 0, 0\.7\)/);
+}
+
+// Phones keep the 16px article body; the 18px size is desktop only.
+async function assertMobileArticleBodySize(page: Page) {
+  const result = await page.evaluate(() => {
+    const paragraph = document.querySelector<HTMLElement>('.article-prose > p');
+    const style = paragraph ? getComputedStyle(paragraph) : null;
+
+    return {
+      fontSize: style?.fontSize ?? '',
+      lineHeight: style?.lineHeight ?? '',
+      documentClientWidth: document.documentElement.clientWidth,
+      documentScrollWidth: document.documentElement.scrollWidth,
+    };
+  });
+
+  assert.ok(
+    result.fontSize === '16px' && result.lineHeight === '26px',
+    `mobile article body text should stay 16px on a relaxed line: ${result.fontSize} / ${result.lineHeight}`
+  );
+  assert.ok(
+    result.documentScrollWidth <= result.documentClientWidth + 1,
+    `mobile article should not overflow horizontally: ${result.documentScrollWidth} / ${result.documentClientWidth}`
+  );
+}
+
+// The 404 panel is a labelled section, not a dialog: nothing traps focus.
+async function assertNotFound(page: Page) {
+  const result = await page.evaluate(() => {
+    const panel = document.querySelector<HTMLElement>(
+      '[data-testid="not-found-dialog"]'
+    );
+    const labelledBy = panel?.getAttribute('aria-labelledby') ?? '';
+    const title = labelledBy ? document.getElementById(labelledBy) : null;
+
+    return {
+      tagName: panel?.tagName ?? '',
+      hasRole: panel?.hasAttribute('role') ?? true,
+      dialogCount: document.querySelectorAll('[role="dialog"], dialog').length,
+      labelledBy,
+      titleInsidePanel: Boolean(title && panel?.contains(title)),
+      titleText: title?.textContent?.trim() ?? '',
+    };
+  });
+
+  assert.equal(result.tagName, 'SECTION', '404 panel should be a section');
+  assert.equal(result.hasRole, false, '404 panel should not claim a role');
+  assert.equal(result.dialogCount, 0, '404 page should not expose a dialog');
+  assert.equal(result.labelledBy, 'not-found-title');
+  assert.ok(
+    result.titleInsidePanel && result.titleText.length > 0,
+    '404 panel should be labelled by its own title'
+  );
 }
 
 async function assertHarmoniaArticle(page: Page) {
@@ -5543,6 +6756,7 @@ async function main() {
     await assertVisibleOneLineDescriptions(home);
     await assertHeroLinksHoverHighlight(home);
     await assertWordmarkHoverHighlight(home);
+    await assertKeyboardFocus(home);
     await assertPublicationTitleUnderline(home);
     await assertExperienceGroupLabelHoverHighlight(home);
     await assertHomeRailHoverAccents(home);
@@ -5588,10 +6802,13 @@ async function main() {
     await assertMobileRailDateLayout({
       page: mobile,
       selector:
-        '#experience [data-testid="rail-title"] + span, #writing [data-testid="rail-title"] + span, #publications [data-testid="publication-title-wrap"] + span',
+        '#experience [data-testid="rail-meta"], #writing [data-testid="rail-meta"], #publications [data-testid="rail-meta"]',
       label: 'mobile home rail dates',
       singleLineDates: ['Dec 2024 - Apr 2025', 'Sep 2025'],
+      requireTitleUnderDate: true,
     });
+    await assertMobileNewsDates(mobile);
+    await assertMobilePublicationStack(mobile);
     await assertMobileFooterAlignment(mobile);
     await assertPostTagTypographyAndAlignment(mobile, 'mobile home');
     await screenshot(mobile, 'home-mobile');
@@ -5613,10 +6830,12 @@ async function main() {
     await assertMobileRailDateLayout({
       page: narrowMobile,
       selector:
-        '#experience [data-testid="rail-title"] + span, #writing [data-testid="rail-title"] + span, #publications [data-testid="publication-title-wrap"] + span',
+        '#experience [data-testid="rail-meta"], #writing [data-testid="rail-meta"], #publications [data-testid="rail-meta"]',
       label: 'narrow mobile home rail dates',
-      requireActualWrap: true,
+      requireTitleUnderDate: true,
     });
+    await assertMobileNewsDates(narrowMobile);
+    await assertMobilePublicationStack(narrowMobile);
     await assertMobileHomeWrappedHighlights(narrowMobile);
 
     const portraitHidden = await browser.newPage({
@@ -5633,7 +6852,7 @@ async function main() {
     await assertMobileBlogWrappedHighlight(mobileBlog);
     await assertMobileRailDateLayout({
       page: mobileBlog,
-      selector: '#posts [data-testid="rail-title"] + span',
+      selector: '#posts [data-testid="rail-meta"]',
       label: 'mobile blog index dates',
     });
     await assertPostTagTypographyAndAlignment(mobileBlog, 'mobile blog index');
@@ -5660,6 +6879,24 @@ async function main() {
     await assertArticle(article);
     await assertVisibleOneLineDescriptions(article);
     await screenshot(article, 'blog-article');
+
+    const mobileArticle = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
+    await mobileArticle.goto(`${baseUrl}/blog/agent-memory-fidelity`, {
+      waitUntil: 'networkidle',
+    });
+    await assertMobileArticleBodySize(mobileArticle);
+    await mobileArticle.close();
+
+    const notFound = await browser.newPage({
+      viewport: { width: 1280, height: 900 },
+    });
+    await notFound.goto(`${baseUrl}/this-page-does-not-exist`, {
+      waitUntil: 'networkidle',
+    });
+    await assertNotFound(notFound);
+    await notFound.close();
 
     const harmoniaArticle = await browser.newPage({
       viewport: { width: 1280, height: 900 },

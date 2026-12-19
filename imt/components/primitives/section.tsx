@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
+import type { RoybSection } from '@/components/primitives/royb-link';
 import { cn } from '@/lib/utils';
 
 type SectionHeadingLevel = 'h1' | 'h2';
+type SectionHue = Exclude<RoybSection, 'n'>;
 
 export function Section({
   id,
   index,
   title,
-  accent,
+  hue,
   headingLevel,
+  action,
   divided = false,
   children,
   className,
@@ -16,8 +19,9 @@ export function Section({
   id: string;
   index: string;
   title: string;
-  accent: string;
+  hue: SectionHue;
   headingLevel?: SectionHeadingLevel;
+  action?: ReactNode;
   divided?: boolean;
   children: ReactNode;
   className?: string;
@@ -35,44 +39,45 @@ export function Section({
       <SectionHeader
         index={index}
         title={title}
-        accent={accent}
+        hue={hue}
         headingLevel={headingLevel}
+        action={action}
       />
       {children}
     </section>
   );
 }
 
+// The label is ink so it reads on paper and on the dark sheet; the section
+// hue is the rule under the title (see .section-title-rule).
 export function SectionHeader({
   index,
   title,
-  accent,
+  hue,
   headingLevel: Heading = 'h2',
+  action,
 }: {
   index: string;
   title: string;
-  accent: string;
+  hue: SectionHue;
   headingLevel?: SectionHeadingLevel;
+  action?: ReactNode;
 }) {
   return (
     <header className="mb-3 flex flex-col gap-1">
-      <div className="grid grid-cols-[var(--rail-gutter)_minmax(0,1fr)] items-baseline">
-        <span
-          className={cn(
-            'inline-block w-[14px] font-mono text-base font-bold',
-            accent
-          )}
-        >
+      <div className="grid grid-cols-[var(--rail-gutter)_minmax(0,1fr)_auto] items-baseline">
+        <span className="inline-block w-[14px] font-mono text-base font-bold text-foreground">
           §{index}
         </span>
-        <Heading
-          className={cn(
-            'font-mono text-base font-bold uppercase tracking-[0.2em]',
-            accent
-          )}
-        >
-          {title}
+        <Heading className="font-mono text-base font-bold uppercase tracking-[0.2em] text-foreground">
+          <span
+            data-testid="section-title-rule"
+            className={cn('section-title-rule', `section-color-${hue}`)}
+          >
+            {title}
+          </span>
         </Heading>
+        {action}
       </div>
     </header>
   );

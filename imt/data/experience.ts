@@ -38,6 +38,8 @@ type ExperienceRole = {
 
 export type ExperienceGroup = {
   kind: 'research' | 'engineering' | 'teaching' | 'open-source';
+  // Start expanded. Other groups open on click.
+  open?: boolean;
   // Show only the newest `visibleCount` roles until "show more..." is
   // checked. Omit to show every role.
   visibleCount?: number;
@@ -47,6 +49,7 @@ export type ExperienceGroup = {
 export const experienceGroups: ExperienceGroup[] = [
   {
     kind: 'research',
+    open: true,
     visibleCount: 3,
     roles: [
       /*
@@ -63,9 +66,9 @@ export const experienceGroups: ExperienceGroup[] = [
       {
         org: 'LatchBio',
         orgKey: 'latch',
-        date: 'Incoming Jan 2027',
+        date: 'Jan 2027 - Present',
         href: 'https://latch.bio/',
-        state: 'incoming',
+        state: 'present',
         desc: 'Making frontier models better at chemistry',
       },
       {
@@ -156,7 +159,7 @@ export const experienceGroups: ExperienceGroup[] = [
           },
           {
             label: 'Outputs',
-            text: '3 publications @ Q1 journals in applied ML, organic synthesis, and a review',
+            text: '3 publications in top-quartile journals in applied ML, organic synthesis, and a review',
             links: [
               {
                 text: 'applied ML',
@@ -178,6 +181,8 @@ export const experienceGroups: ExperienceGroup[] = [
   },
   {
     kind: 'engineering',
+    open: true,
+    visibleCount: 1,
     roles: [
       {
         org: 'Soff (YC S24; now Westgate Supply)',
@@ -213,7 +218,7 @@ export const experienceGroups: ExperienceGroup[] = [
         date: 'Jun 2024 - Aug 2024',
         href: 'https://dihi.org/',
         state: 'ended',
-        desc: 'Automated literature review agents + VTE detection',
+        desc: 'Automated literature review agents + venous thromboembolism (VTE) detection',
       },
     ],
   },

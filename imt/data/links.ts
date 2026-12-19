@@ -1,7 +1,9 @@
-export const contactLinks = [
+export const contactLinks: { label: string; href: string; copy?: string }[] = [
   {
     label: 'Email',
     href: 'mailto:islam.moh.islamm@gmail.com',
+    // The hero's Email link copies this address on click.
+    copy: 'islam.moh.islamm@gmail.com',
   },
   {
     label: 'LinkedIn',
@@ -37,11 +39,4 @@ export const profileLinks = {
   soff: 'https://www.ycombinator.com/companies/westgate',
   westgateSupply: 'https://westgatesupply.com/',
   scholar: 'https://scholar.google.com/citations?hl=en&user=2ZrlBUcAAAAJ',
-};
-
-export const footerQuote = {
-  label: 'plz enjoy game',
-  href: 'https://image2url.com/images/1759205331642-b0f15abc-1355-44f6-a3fb-22e16aeabc6c.png',
-  credit: 'rrtyui',
-  creditHref: 'https://www.youtube.com/watch?v=FWhwWUOm_Ck',
 };

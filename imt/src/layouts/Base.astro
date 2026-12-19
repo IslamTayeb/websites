@@ -59,6 +59,8 @@ const pageviewsEnabled =
     {meta.description && <meta name="description" content={meta.description} />}
     {meta.robots && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={meta.canonical} />
+    <link rel="alternate" type="application/atom+xml" title="Islam Tayeb's blog (Atom)" href="/blog/feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Islam Tayeb's blog (RSS)" href="/blog/rss.xml" />
     <meta property="og:title" content={og.title} />
     {og.description && <meta property="og:description" content={og.description} />}
     <meta property="og:url" content={og.url} />
@@ -84,9 +86,10 @@ const pageviewsEnabled =
     <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" type="image/png" />
   </head>
   <body class="font-sans text-foreground antialiased">
+    <a href="#main" class="skip-link">Skip to content</a>
     <div data-testid="site-page" class="site-page flex flex-col px-5">
       <SiteHeader active={active} />
-      <main class="flex flex-1 flex-col"><Fragment set:html={content} /></main>
+      <main id="main" class="flex flex-1 flex-col"><Fragment set:html={content} /></main>
       <SiteFooter />
     </div>
     <script is:inline type="speculationrules" set:html={speculationRules} />

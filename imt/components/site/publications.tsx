@@ -38,7 +38,7 @@ export function Publications() {
       id="publications"
       index="3"
       title="Selected Publications"
-      accent="text-roy-y"
+      hue="y"
       divided
     >
       <RailList testId="publication-rail">
@@ -53,7 +53,7 @@ export function Publications() {
             hoverAccent="y"
             connector={index === publications.length - 1 ? 'dashed' : 'solid'}
             title={
-              <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex min-w-0 flex-col gap-0.5 max-site-desktop:block max-site-desktop:[&>*]:block max-site-desktop:[&>*+*]:mt-0.5">
                 <span className="block min-w-0">
                   <ExternalLink
                     href={publication.href}

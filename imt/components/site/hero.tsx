@@ -7,11 +7,28 @@ import { SectionHeader } from '@/components/primitives/section';
 
 function ContactDetails() {
   return (
-    <div data-testid="hero-contact-details" className="flex flex-col gap-0.5">
-      <span className="text-muted-foreground">contact</span>
-      <ul className="flex flex-wrap text-foreground">
-        {contactLinks.map((link, index) => (
-          <li key={link.label}>
+    <ul
+      data-testid="hero-contact-details"
+      // 24px rows so each link is a comfortable tap target.
+      className="flex flex-wrap leading-6 text-foreground"
+    >
+      {contactLinks.map((link, index) => (
+        <li key={link.label}>
+          {link.copy ? (
+            // Copies the address (see the theme script); without JavaScript
+            // it is a plain mailto link.
+            <ExternalLink
+              href={link.href}
+              section="r"
+              className="text-foreground"
+              data-copy-text={link.copy}
+            >
+              {link.label}{' '}
+              <span data-copy-label aria-live="polite">
+                (copy)
+              </span>
+            </ExternalLink>
+          ) : (
             <ExternalLink
               href={link.href}
               section="r"
@@ -19,13 +36,13 @@ function ContactDetails() {
             >
               {link.label}
             </ExternalLink>
-            {index < contactLinks.length - 1 ? (
-              <span className="mr-1">, </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </div>
+          )}
+          {index < contactLinks.length - 1 ? (
+            <span className="mr-1">, </span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -88,19 +105,19 @@ function News() {
   return (
     <RailList testId="hero-news" className="mt-3">
       {visibleNews.map((item, index) => {
-        const isLatest = index === 0;
         const text = item.segments.map((segment) => segment.text).join('');
 
         return (
           <RailItem
             key={`${item.date}-${text}`}
             testId="hero-news-row"
-            dotClassName={isLatest ? 'bg-roy-r' : 'bg-foreground/75'}
+            dotClassName="bg-foreground/75"
             titleClassName="reading-copy font-normal leading-snug site-desktop:truncate"
             title={item.segments.map((segment, segmentIndex) => (
               <HeroSegment key={segmentIndex} segment={segment} />
             ))}
             meta={item.date}
+            metaBelowOnMobile
             connector={index < visibleNews.length - 1 ? 'solid' : 'none'}
           />
         );
@@ -113,8 +130,8 @@ export function Hero() {
   return (
     <section id="about" data-testid="hero-section" className="pb-4 pt-0">
       <div className="flex w-full flex-col">
-        <SectionHeader index="1" title="About" accent="text-roy-r" />
         <h1 className="sr-only">Islam Tayeb</h1>
+        <SectionHeader index="1" title="About" hue="r" />
         <div
           data-testid="hero-content"
           className="flex flex-col gap-3 site-desktop:grid site-desktop:grid-cols-[30%_minmax(0,1fr)] site-desktop:gap-3"

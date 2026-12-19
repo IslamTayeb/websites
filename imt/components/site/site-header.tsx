@@ -2,7 +2,8 @@ import { ExternalLink } from '@/components/primitives/external-link';
 import { RoybLinkText } from '@/components/primitives/royb-link';
 import { cn } from '@/lib/utils';
 
-const inactiveClassName = 'text-[#6B6966]';
+// Muted ink clears 4.5:1 on both the paper and the dark sheet.
+const inactiveClassName = 'text-muted-foreground';
 
 function MoonGlyph() {
   return (
@@ -26,9 +27,9 @@ function SparkleGlyph() {
 
 function Wordmark({ active }: { active: 'islam' | 'blog' }) {
   return (
-    <div
+    <nav
       className="flex items-center gap-4 font-mono text-base"
-      aria-label="Site surfaces"
+      aria-label="Site"
       data-testid="wordmark"
     >
       <ExternalLink
@@ -41,7 +42,7 @@ function Wordmark({ active }: { active: 'islam' | 'blog' }) {
         )}
       >
         <MoonGlyph />
-        <RoybLinkText section="r">islam</RoybLinkText>
+        <RoybLinkText section="r">islam tayeb</RoybLinkText>
       </ExternalLink>
       <span aria-hidden className={inactiveClassName}>
         /
@@ -58,7 +59,7 @@ function Wordmark({ active }: { active: 'islam' | 'blog' }) {
         <SparkleGlyph />
         <RoybLinkText section="b">blog</RoybLinkText>
       </ExternalLink>
-    </div>
+    </nav>
   );
 }
 
@@ -69,12 +70,14 @@ function ThemeToggle() {
       type="button"
       data-testid="theme-toggle"
       data-theme-toggle
-      aria-label="Toggle color scheme"
       className={cn(
-        'royb-link-plain section-color-n royb-link-hover-scope font-mono text-base outline-none focus-visible:ring-1 focus-visible:ring-ring',
+        'royb-link-plain section-color-n royb-link-hover-scope font-mono text-base',
         inactiveClassName
       )}
     >
+      {/* The visible word is the current theme; the prefix names the control
+          for screen readers without hiding that word from them. */}
+      <span className="sr-only">Theme: </span>
       <span className="dark:hidden">
         <RoybLinkText section="n">light</RoybLinkText>
       </span>

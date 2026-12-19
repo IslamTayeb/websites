@@ -1,5 +1,5 @@
 const buttonBase =
-  'inline-flex items-center justify-center border px-3 py-1.5 font-mono text-sm leading-none outline-none focus-visible:ring-1 focus-visible:ring-ring';
+  'inline-flex items-center justify-center border px-3 py-1.5 font-mono text-sm leading-none';
 
 export function NotFound() {
   return (
@@ -8,8 +8,7 @@ export function NotFound() {
       data-not-found="true"
       className="flex flex-1 items-center justify-center py-12"
     >
-      <div
-        role="dialog"
+      <section
         aria-labelledby="not-found-title"
         data-testid="not-found-dialog"
         className="w-full max-w-md border border-[var(--page-rule)] bg-background shadow-[6px_6px_0_var(--page-shadow)]"
@@ -53,7 +52,7 @@ export function NotFound() {
             </a>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -260,7 +260,7 @@ function RailGroup({ group }: { group: ExperienceGroup }) {
             data-testid="experience-more-control"
             className={cn(
               roybLinkClassName({ section: 'o' }),
-              'cursor-pointer font-mono text-sm text-muted-foreground has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring'
+              'cursor-pointer font-mono text-sm text-muted-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground'
             )}
           >
             <input type="checkbox" className="sr-only" />
@@ -305,7 +305,7 @@ function RailGroupBlock({
 
   return (
     <details
-      open={group.kind === 'research'}
+      open={group.open}
       data-testid="experience-group"
       data-group={group.kind}
       className="group/experience-group mb-0.5 flex flex-col last-of-type:mb-0 open:mb-2.5 open:last-of-type:mb-0"
@@ -313,7 +313,7 @@ function RailGroupBlock({
       <summary
         data-testid="experience-group-toggle"
         className={cn(
-          'royb-link-hover-scope group/experience-toggle grid w-full list-none grid-cols-[var(--rail-gutter)_max-content_minmax(0,1fr)] items-center text-left font-mono text-sm tracking-normal text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring [&::-webkit-details-marker]:hidden',
+          'royb-link-hover-scope group/experience-toggle grid w-full list-none grid-cols-[var(--rail-gutter)_max-content_minmax(0,1fr)] items-center text-left font-mono text-sm tracking-normal text-muted-foreground [&::-webkit-details-marker]:hidden',
           isLast ? 'pb-0 group-open/experience-group:pb-2' : 'pb-2'
         )}
       >
@@ -348,13 +348,7 @@ function RailGroupBlock({
 
 export function Experience() {
   return (
-    <Section
-      id="experience"
-      index="2"
-      title="Experience"
-      accent="text-roy-o"
-      divided
-    >
+    <Section id="experience" index="2" title="Experience" hue="o" divided>
       <div className="flex w-full flex-col">
         {experienceGroups.map((group, index) => (
           <RailGroupBlock

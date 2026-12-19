@@ -21,7 +21,7 @@ are changing.
 `imt/` is the official overhaul and replaces both the old
 `imt.sh` app and the old `apmoverflow.xyz` static blog. The active site
 uses: Open Sans + UI Mono, narrow document width, sharp borders, paper/ink
-base, the `islam / blog` selector, the top ROYB bar, and strong ROYB accents.
+base, the `islam tayeb / blog` selector, the top ROYB bar, and strong ROYB accents.
 
 The desired feel is elevated minimalism with real density: whitespace separates
 ideas, not inflates the page. Keep it motionless: no animations, transitions,
@@ -143,6 +143,8 @@ Use meaningful commit messages that describe the why.
   `3.0K words (12 mins)`, and `0.5K words (2 mins)`.
 - **Publication text stacks:** Publication title/author/type stacks should own
   vertical rhythm with `flex flex-col gap-0.5`; avoid child `mt-*` margins.
+  Phones are the one exception: there the stack is `display: block` with 2px
+  top margins, because a flex box cannot wrap around the floated date.
 - **Show-more actions:** Bare disclosure labels use `show more...`; labeled index
   actions put the ellipsis after the destination, e.g.
   `show more on blog...` and `show more on Scholar...`. Collapse controls use
@@ -165,15 +167,33 @@ Use meaningful commit messages that describe the why.
   position, thickness, and color, masked into dots every 6px. The whole row
   toggles, and the dots turn solid section orange with the label on hover,
   press, and keyboard focus.
-- **Rail title/date balance:** On mobile rail rows, dates get width priority.
-  Titles should give up space before dates wrap, while genuinely long dates can
-  still wrap on narrow phones without creating horizontal overflow.
+- **Rail title/date balance:** On mobile rail rows the date floats at the top
+  right on one line and the title wraps under it at the full row width, so
+  long titles, advisor lists, and author lists are not squeezed into a narrow
+  column. Sentence rows (hero news) set `metaBelowOnMobile` and put the date
+  on its own line under the text instead. The date comes before the title in
+  the markup so it can float; desktop restores the order with the grid.
+- **Section headers:** The `§N` mark and title are ink, so they pass contrast
+  on paper and on the dark sheet. The section hue is a 3px rule under the
+  title (`.section-title-rule` with a `section-color-*` class); pass the hue
+  to `Section`/`SectionHeader` as `hue`.
+- **Contact:** The hero contact list has no label; its first link reads
+  `Email (copy)` and copies the address through the inline theme script
+  (plain `mailto:` without JavaScript). The footer repeats the same links,
+  with a plain `Email` mailto, on every page. Keep both at 24px rows.
+- **Keyboard focus:** One global ring, a 2px ink outline with a 2px offset
+  (`:focus-visible` in `globals.css`). Do not add per-control ring classes.
+- **Article byline and size:** Article meta rows read
+  `Islam Tayeb · date · reading meta`, with the name linking home. The
+  separators are drawn by `.article-meta-row` so a wrapped line never starts
+  or ends on one. Article body text is 18px/1.6 on the desktop sheet and 16px
+  on phones.
 - **Mobile breakpoint:** For the active site, "mobile" means any viewport at or
   below the named `--site-mobile-breakpoint` token. Desktop form starts at
   `--site-desktop-breakpoint`. Keep those form breakpoints separate from
   `--site-paper-max-width`, which preserves the old paper sheet width. At the
   desktop breakpoint and above, the desktop paper sheet, ledger background, hero
-  portrait, and footer quote/credit may appear; at mobile widths, keep the shell
+  portrait may appear; at mobile widths, keep the shell
   full-width and textureless with the page background behind overscroll.
 - **Blog internals:** Active posts should use local `/blog/...` links for links
   to other posts. Do not link active content back to `apmoverflow.xyz`.

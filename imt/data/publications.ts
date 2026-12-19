@@ -16,7 +16,7 @@ export const publications: Publication[] = [
     title:
       'Does primal-dual continual learning help across antibody design rounds?',
     authors: 'Islam Tayeb, Navid NaderiAlizadeh',
-    type: 'Pre-print',
+    type: 'Preprint',
     href: 'https://doi.org/10.5281/zenodo.24711766',
   },
   {

@@ -143,11 +143,10 @@ Warm near-white paper, near-black ink, and four saturated section hues.
 
 ### Primary
 
-- **ROYB Red** (`oklch(0.62 0.24 27)`): §1 About and the `islam` wordmark.
+- **ROYB Red** (`oklch(0.62 0.24 27)`): §1 About and the `islam tayeb` wordmark.
   Links in the hero.
 - **ROYB Orange** (`oklch(0.7 0.2 55)`): §2 Experience. Its close sibling
-  **Focus Orange** (`oklch(0.68 0.2 45)`) is the focus ring, the text
-  selection, and the "present / incoming" experience marker.
+  **Focus Orange** (`oklch(0.68 0.2 45)`) is the text selection and the "present / incoming" experience marker.
 - **ROYB Yellow** (`#ffba06`): §3 Selected Publications; the `technical`
   tag fill.
 - **ROYB Blue** (`oklch(0.55 0.18 250)`): §4 Writing, the `/blog` surface, all
@@ -165,8 +164,6 @@ Warm near-white paper, near-black ink, and four saturated section hues.
 - **Wash** (`oklch(0.95 0.003 90)`): inline code, table header and zebra rows.
 - **Hairline** (`oklch(0.9 0.004 80)`): rail connectors, dotted dividers,
   footer rule. Dark: white at 10%.
-- **Idle Wordmark** (`#6B6966`): the inactive surface in the selector and the
-  theme toggle.
 
 ### Named Rules
 
@@ -199,8 +196,8 @@ for anything that is an index rather than a sentence.
 - **Body** (400, 1rem, leading 1.625 in articles, 1.375 in the hero and
   rails): all reading copy, including publication author rows and word
   counts.
-- **Section label** (mono 700, 1rem, uppercase, 0.2em tracking, section
-  color): the `§N TITLE` header.
+- **Section label** (mono 700, 1rem, uppercase, 0.2em tracking, ink): the
+  `§N TITLE` header, with a 3px rule in the section color under the title.
 - **Meta** (mono 400, 0.875rem, muted): dates, footer, show-more actions,
   hero contact block.
 - **Tag** (mono 400, 11px, uppercase, 0.12em tracking, leading 1).
@@ -258,19 +255,23 @@ Layering inside the page is done with rules and the Wash tone.
 **Page sheet.** Paper background, 20px gutters, ink frame and hard shadow on
 desktop. The 404 page drops the sheet and stands alone on the ledger.
 
-**Surface selector (wordmark).** `islam / blog` in mono 16px with a moon and a
+**Surface selector (wordmark).** `islam tayeb / blog` in mono 16px with a moon and a
 sparkle glyph. The active surface is its section color (red, blue); the other
-and the slash are Idle Wordmark grey. Hover, press, and focus color the label
+and the slash are muted ink. Hover, press, and focus color the label
 and its icon together.
 
 **Theme toggle.** A mono text control reading `light` or `dark` in Idle
-Wordmark grey. Base and keyboard-focus (1px ring) states only.
+muted ink. Base and keyboard-focus states only.
+
+**Focus ring.** Every control shares one keyboard focus ring: a 2px ink
+outline with a 2px offset.
 
 **ROYB band.** A 9px strip of four equal hard-stopped blocks (red, orange,
 yellow, blue) with 1px ink rules above and below and none at the sides.
 
 **Section header.** `§N` in a 32px gutter column, then the uppercase tracked
-title, both in the section color. An optional action sits at the right.
+title, both in ink, with a 3px rule in the section color under the title. An
+optional action sits at the right.
 
 **Link.** Ink text with a 42% underline. On hover, press, or focus the
 underline is replaced by a highlighter band (bottom 0.42em, section color at
@@ -301,14 +302,15 @@ zebra rows. Blockquotes carry a 2px blue left rule and muted text. List
 markers are mono and muted.
 
 **Footer.** One mono 14px muted row over a hairline top rule: last-updated
-date at left, quote and credit at right on desktop.
+date at left, contact links at right on desktop; on phones the links sit on
+a second line.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** keep every corner at radius 0 and every border at 1px.
-- **Do** give each section one hue and use it only for that section's label,
+- **Do** give each section one hue and use it only for that section's title rule,
   hover states, and tags.
 - **Do** set dates, counts, labels, and controls in mono; sentences in Open
   Sans.

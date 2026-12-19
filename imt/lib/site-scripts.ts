@@ -94,8 +94,34 @@ export const themeScript = minify(`
   }
 
   document.addEventListener('click', function (event) {
-    if (event.target.closest && event.target.closest('[data-theme-toggle]')) {
+    if (!event.target.closest) {
+      return;
+    }
+
+    if (event.target.closest('[data-theme-toggle]')) {
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    }
+
+    // "Email (copy)" copies the address instead of opening a mail app. If
+    // the clipboard is unavailable the link stays a plain mailto.
+    var copyLink = event.target.closest('[data-copy-text]');
+    if (copyLink && navigator.clipboard && navigator.clipboard.writeText) {
+      event.preventDefault();
+      navigator.clipboard
+        .writeText(copyLink.getAttribute('data-copy-text'))
+        .then(function () {
+          var label = copyLink.querySelector('[data-copy-label]');
+          if (!label) {
+            return;
+          }
+          label.textContent = '(copied)';
+          window.setTimeout(function () {
+            label.textContent = '(copy)';
+          }, 2000);
+        })
+        .catch(function () {
+          window.location.href = copyLink.getAttribute('href');
+        });
     }
   });
 

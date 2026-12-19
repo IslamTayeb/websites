@@ -8,12 +8,12 @@ export function absoluteSiteUrl(pathOrUrl = '/') {
 }
 
 // Shown in the footer; bump it when the site changes.
-export const lastUpdated = 'Dec 18, 2026';
+export const lastUpdated = 'Dec 19, 2026';
 
 export const siteMetadata = {
   url: canonicalSiteUrl,
   title: profile.name,
-  description: `${profile.name} is a ${profile.role}.`,
+  description: `${profile.name} ${profile.role}.`,
   portraitUrl: absoluteSiteUrl('/me.webp'),
   socialImage: {
     url: absoluteSiteUrl('/static/og-moon.png'),

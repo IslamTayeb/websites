@@ -21,7 +21,7 @@ export async function WritingPreview() {
       id="writing"
       index="4"
       title="Writing"
-      accent="text-roy-b"
+      hue="b"
       className="mb-4"
       divided
     >

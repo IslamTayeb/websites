@@ -1,5 +1,7 @@
+import { ExternalLink } from '@/components/primitives/external-link';
 import { RoybBand } from '@/components/primitives/royb-band';
 import { JsonLd } from '@/components/site/json-ld';
+import { profile } from '@/data/profile';
 import { formatDate } from '@/lib/blog/date';
 import type { BlogPost } from '@/lib/blog/posts';
 import { buildBlogPostingJsonLd } from '@/lib/seo';
@@ -19,28 +21,26 @@ export function BlogArticle({ post }: { post: BlogPost }) {
           >
             {post.manifest.title}
           </h1>
-          <p
-            data-testid="blog-article-meta"
-            className="flex flex-wrap items-baseline gap-x-2"
-          >
-            <time
-              dateTime={post.manifest.publishedAt}
-              className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
-            >
-              {formatDate(post.manifest.publishedAt)}
-            </time>
-            <span
-              aria-hidden="true"
-              data-testid="blog-article-meta-separator"
-              className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
-            >
-              ·
-            </span>
-            <span
-              data-testid="blog-article-reading-meta"
-              className="font-mono text-sm tracking-[0.08em] text-muted-foreground"
-            >
-              {post.readingMeta}
+          {/* Each item after the first draws its own "·" in a left margin
+              the row clips, so a wrapped line never starts or ends on one. */}
+          <p data-testid="blog-article-meta" className="overflow-hidden">
+            <span className="article-meta-row font-mono text-sm tracking-[0.08em] text-muted-foreground">
+              <span>
+                <ExternalLink
+                  href="/"
+                  section="b"
+                  data-testid="blog-article-author"
+                  className="text-foreground"
+                >
+                  {profile.name}
+                </ExternalLink>
+              </span>
+              <time dateTime={post.manifest.publishedAt}>
+                {formatDate(post.manifest.publishedAt)}
+              </time>
+              <span data-testid="blog-article-reading-meta">
+                {post.readingMeta}
+              </span>
             </span>
           </p>
         </header>

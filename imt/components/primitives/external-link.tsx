@@ -31,6 +31,7 @@ export function ExternalLink({
         className={classes}
       >
         {children}
+        <span className="sr-only"> (opens in new tab)</span>
       </a>
     );
   }
