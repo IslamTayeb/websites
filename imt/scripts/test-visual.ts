@@ -2245,7 +2245,7 @@ async function assertHome(page: Page) {
   assert.equal(
     result.heroContactDetailsTagName,
     'UL',
-    'hero contact details should be the link list itself, with no label wrapper'
+    'hero contact details should be the link list inside the contact card'
   );
   assert.equal(
     result.heroContactDetailsLineHeight,
@@ -2259,8 +2259,8 @@ async function assertHome(page: Page) {
   );
   assert.equal(
     result.heroContactDetailsText,
-    'Email (copy), LinkedIn, GitHub, X, Scholar',
-    'hero contact block should hold only the links, with no grey contact label'
+    'Email (copy)LinkedIn, GitHub, X, Scholar',
+    'hero contact list should give Email its own row, then the other links'
   );
   assert.ok(
     result.heroHeaderContentGap >= 11 && result.heroHeaderContentGap <= 13,
@@ -3413,9 +3413,24 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     const heroContactColumnRect = heroContactColumn?.getBoundingClientRect();
     const heroContactMobileRect = heroContactMobile?.getBoundingClientRect();
     const portraitRect = heroPortrait?.getBoundingClientRect();
-    const contactDetailsRect = heroContactDetails?.getBoundingClientRect();
+    const heroContactCard = heroContactMobile?.querySelector<HTMLElement>(
+      '[data-testid="hero-contact-card"]'
+    );
+    const heroContactCardStyle = heroContactCard
+      ? getComputedStyle(heroContactCard)
+      : null;
+    // The card is the block's outer box; the link list sits inside it.
+    const contactDetailsRect = heroContactCard?.getBoundingClientRect();
 
     return {
+      contactCardLabel:
+        heroContactCard?.querySelector('span')?.textContent?.trim() ?? '',
+      contactCardBorderStyle: heroContactCardStyle?.borderTopStyle ?? '',
+      contactCardBorderWidth: heroContactCardStyle?.borderTopWidth ?? '',
+      contactCardRadius: heroContactCardStyle?.borderTopLeftRadius ?? '',
+      contactCardFilled:
+        heroContactCardStyle?.backgroundColor !==
+        getComputedStyle(document.body).backgroundColor,
       visibleTitleExists: Boolean(visibleTitle),
       headerStoryGap: (heroStoryRect?.top ?? 0) - (heroHeaderRect?.bottom ?? 0),
       storyContactGap:
@@ -3481,15 +3496,22 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     Math.abs(result.contactTopGap) <= 1,
     `mobile contact should start without a hidden portrait gap: ${result.contactTopGap}`
   );
+  assert.equal(result.contactCardLabel, 'Contact');
+  assert.equal(
+    `${result.contactCardBorderWidth} ${result.contactCardBorderStyle} ${result.contactCardRadius}`,
+    '1px dotted 0px',
+    'contact card should use the tag rule: a 1px dotted border with square corners'
+  );
+  assert.ok(result.contactCardFilled, 'contact card should carry the tag tint');
   assert.equal(
     result.contactDetailsTagName,
     'UL',
-    'mobile contact block should be the link list itself'
+    'mobile contact links should be a list inside the contact card'
   );
   assert.deepEqual(
     result.contactTexts.map((text) => visibleLinkText(text.replace(/,$/, ''))),
     ['Email (copy)', 'LinkedIn', 'GitHub', 'X', 'Scholar'],
-    'mobile contact block should hold only the links, with no grey contact label'
+    'mobile contact list should hold the five links'
   );
   assert.equal(result.contactDetailsLineHeight, '24px');
   assert.ok(

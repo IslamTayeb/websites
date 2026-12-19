@@ -5,30 +5,42 @@ import { ExternalLink } from '@/components/primitives/external-link';
 import { RailItem, RailList } from '@/components/primitives/rail';
 import { SectionHeader } from '@/components/primitives/section';
 
+// A tag at block scale: the dotted rule and tint of a Tag around the contact
+// links, so the block reads as its own entry instead of a caption.
 function ContactDetails() {
+  const [email, ...others] = contactLinks;
+
   return (
-    <ul
-      data-testid="hero-contact-details"
-      // 24px rows so each link is a comfortable tap target.
-      className="flex flex-wrap leading-6 text-foreground"
+    <div
+      data-testid="hero-contact-card"
+      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] px-2 py-1.5"
     >
-      {contactLinks.map((link, index) => (
-        <li key={link.label}>
-          {link.copy ? (
-            // Copies the address (see the theme script); without JavaScript
-            // it is a plain mailto link.
-            <ExternalLink
-              href={link.href}
-              section="r"
-              className="text-foreground"
-              data-copy-text={link.copy}
-            >
-              {link.label}{' '}
-              <span data-copy-label aria-live="polite">
-                (copy)
-              </span>
-            </ExternalLink>
-          ) : (
+      <span className="block text-[11px] uppercase leading-4 tracking-[0.12em] text-muted-foreground">
+        Contact
+      </span>
+      {/* 24px rows so each link is a comfortable tap target. Email keeps its
+          own row; the rest balance across the lines they need. */}
+      <ul
+        data-testid="hero-contact-details"
+        className="leading-6 text-foreground [text-wrap:balance]"
+      >
+        <li>
+          {/* Copies the address (see the theme script); without JavaScript
+              it is a plain mailto link. */}
+          <ExternalLink
+            href={email.href}
+            section="r"
+            className="text-foreground"
+            data-copy-text={email.copy}
+          >
+            {email.label}{' '}
+            <span data-copy-label aria-live="polite">
+              (copy)
+            </span>
+          </ExternalLink>
+        </li>
+        {others.map((link, index) => (
+          <li key={link.label} className="inline-block">
             <ExternalLink
               href={link.href}
               section="r"
@@ -36,13 +48,13 @@ function ContactDetails() {
             >
               {link.label}
             </ExternalLink>
-          )}
-          {index < contactLinks.length - 1 ? (
-            <span className="mr-1">, </span>
-          ) : null}
-        </li>
-      ))}
-    </ul>
+            {index < others.length - 1 ? (
+              <span className="mr-1">, </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

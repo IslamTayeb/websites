@@ -177,8 +177,9 @@ Use meaningful commit messages that describe the why.
   on paper and on the dark sheet. The section hue is a 3px rule under the
   title (`.section-title-rule` with a `section-color-*` class); pass the hue
   to `Section`/`SectionHeader` as `hue`.
-- **Contact:** The hero contact list has no label; its first link reads
-  `Email (copy)` and copies the address through the inline theme script
+- **Contact:** The hero contact block is a card in the Tag language (1px
+  dotted tag rule, tag tint, a small `CONTACT` label). Email has its own row;
+  it reads `Email (copy)` and copies the address through the inline theme script
   (plain `mailto:` without JavaScript). The footer repeats the same links,
   with a plain `Email` mailto, on every page. Keep both at 24px rows.
 - **Keyboard focus:** One global ring, a 2px ink outline with a 2px offset
