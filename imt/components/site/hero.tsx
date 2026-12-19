@@ -1,53 +1,11 @@
 import { contactLinks } from '@/data/links';
 import { NEWS_ROW_LIMIT, newsItems } from '@/data/news';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import { heroParagraphs, type TextSegment } from '@/data/profile';
+import { CopyLink } from '@/components/primitives/copy-link';
 import { ExternalLink } from '@/components/primitives/external-link';
 import { RailItem, RailList } from '@/components/primitives/rail';
 import { SectionHeader } from '@/components/primitives/section';
-import { cn } from '@/lib/utils';
-
-function ContactIcon({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-      className={cn('size-3', className)}
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-// Two offset squares: square corners to match the site's radius-0 shapes.
-function CopyIcon({ className }: { className?: string }) {
-  return (
-    <ContactIcon className={className}>
-      <path d="M9 9h12v12H9z" />
-      <path d="M15 5V3H3v12h2" />
-    </ContactIcon>
-  );
-}
-
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <ContactIcon className={className}>
-      <path d="m3 13 6 6L21 6" />
-    </ContactIcon>
-  );
-}
 
 // A tag at block scale: the dotted rule and tint of a Tag around the contact
 // links, so the block reads as its own entry instead of a caption.
@@ -73,32 +31,15 @@ function ContactDetails() {
           <Fragment key={link.label}>
             <li className="inline-block">
               {link.copy ? (
-                // Copies the address (see the theme script); without
-                // JavaScript it is a plain mailto link. The script sets
-                // data-copied for two seconds, which swaps the copy icon for a
-                // check of the same size, so the row never changes width.
-                <ExternalLink
+                <CopyLink
                   href={link.href}
+                  copy={link.copy}
                   section="r"
-                  className="group text-foreground"
-                  data-copy-text={link.copy}
+                  className="text-foreground"
+                  iconTestId="hero-contact-copy-icon"
                 >
                   {link.label}
-                  <span data-copy-label aria-live="polite" className="sr-only">
-                    {' '}
-                    (copy)
-                  </span>
-                  {/* Two spaces of link text hold the icon, so the underline
-                    and the hover bar run under it like the label. */}
-                  <span
-                    data-testid="hero-contact-copy-icon"
-                    className="relative whitespace-pre"
-                  >
-                    {'\u00a0\u00a0'}
-                    <CopyIcon className="absolute right-0 top-[calc(50%-6px)] group-data-[copied]:hidden" />
-                    <CheckIcon className="absolute right-0 top-[calc(50%-6px)] hidden group-data-[copied]:block" />
-                  </span>
-                </ExternalLink>
+                </CopyLink>
               ) : (
                 <ExternalLink
                   href={link.href}

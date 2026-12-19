@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { CopyLink } from '@/components/primitives/copy-link';
 import { ExternalLink } from '@/components/primitives/external-link';
 import { contactLinks } from '@/data/links';
 import { lastUpdated } from '@/data/site-metadata';
@@ -21,13 +22,25 @@ export function SiteFooter() {
         {contactLinks.map((link, index) => (
           <Fragment key={link.label}>
             {index > 0 ? <span aria-hidden> · </span> : null}
-            <ExternalLink
-              href={link.href}
-              section="b"
-              className="text-muted-foreground"
-            >
-              {link.label}
-            </ExternalLink>
+            {link.copy ? (
+              <CopyLink
+                href={link.href}
+                copy={link.copy}
+                section="b"
+                className="text-muted-foreground"
+                iconTestId="site-footer-copy-icon"
+              >
+                {link.label}
+              </CopyLink>
+            ) : (
+              <ExternalLink
+                href={link.href}
+                section="b"
+                className="text-muted-foreground"
+              >
+                {link.label}
+              </ExternalLink>
+            )}
           </Fragment>
         ))}
       </span>

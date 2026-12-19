@@ -182,8 +182,9 @@ Use meaningful commit messages that describe the why.
   as one list; the first is `Email` with a copy icon that swaps to a
   same-size check for two seconds (the icon sits on two spaces of link
   text, so the underline and hover bar run under it), and copies the address through the inline theme script
-  (plain `mailto:` without JavaScript). The footer repeats the same links,
-  with a plain `Email` mailto, on every page. Keep both at 24px rows.
+  (plain `mailto:` without JavaScript). The footer repeats the same links on
+  every page, with the same copy link (`CopyLink` in
+  `components/primitives/copy-link.tsx`). Keep both at 24px rows.
 - **Keyboard focus:** One global ring, a 2px ink outline with a 2px offset
   (`:focus-visible` in `globals.css`). Do not add per-control ring classes.
 - **Article byline and size:** Article meta rows read

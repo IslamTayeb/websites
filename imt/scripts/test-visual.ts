@@ -3925,9 +3925,9 @@ async function assertMobileFooterAlignment(page: Page) {
       Math.abs(result.contactLeft - result.footerLeft) <= 1,
     `mobile footer links should sit on a second line under the date, on the left edge: top ${result.contactTop} vs ${result.updateBottom}`
   );
-  // The five links need 329px: one line on ordinary phones, two on the
+  // The five links need 346px: one line on ordinary phones, two on the
   // narrowest, never clipped (the overflow check above).
-  const footerLinkLines = result.footerClientWidth >= 329 ? 1 : 2;
+  const footerLinkLines = result.footerClientWidth >= 346 ? 1 : 2;
   assert.ok(
     result.contactHeight <= result.contactLineHeight * (footerLinkLines + 0.25),
     `mobile footer links should fit ${footerLinkLines} line(s): ${result.contactHeight} / ${result.contactLineHeight}`
