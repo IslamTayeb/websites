@@ -4,7 +4,6 @@ import { Fragment, type ReactNode } from 'react';
 import { heroParagraphs, type TextSegment } from '@/data/profile';
 import { ExternalLink } from '@/components/primitives/external-link';
 import { RailItem, RailList } from '@/components/primitives/rail';
-import { RoybLinkText } from '@/components/primitives/royb-link';
 import { SectionHeader } from '@/components/primitives/section';
 import { cn } from '@/lib/utils';
 
@@ -78,26 +77,28 @@ function ContactDetails() {
                 // JavaScript it is a plain mailto link. The script sets
                 // data-copied for two seconds, which swaps the copy icon for a
                 // check of the same size, so the row never changes width.
-                <a
+                <ExternalLink
                   href={link.href}
+                  section="r"
+                  className="group text-foreground"
                   data-copy-text={link.copy}
-                  className="royb-link-hover-scope section-color-r group inline-flex items-center gap-1"
                 >
-                  <RoybLinkText section="r" className="text-foreground">
-                    {link.label}
-                  </RoybLinkText>
+                  {link.label}
                   <span data-copy-label aria-live="polite" className="sr-only">
                     {' '}
                     (copy)
                   </span>
+                  {/* Two spaces of link text hold the icon, so the underline
+                    and the hover bar run under it like the label. */}
                   <span
                     data-testid="hero-contact-copy-icon"
-                    className="royb-link-hover-icon inline-flex size-3 shrink-0 text-muted-foreground"
+                    className="relative whitespace-pre"
                   >
-                    <CopyIcon className="group-data-[copied]:hidden" />
-                    <CheckIcon className="hidden group-data-[copied]:block" />
+                    {'\u00a0\u00a0'}
+                    <CopyIcon className="absolute right-0 top-[calc(50%-6px)] group-data-[copied]:hidden" />
+                    <CheckIcon className="absolute right-0 top-[calc(50%-6px)] hidden group-data-[copied]:block" />
                   </span>
-                </a>
+                </ExternalLink>
               ) : (
                 <ExternalLink
                   href={link.href}
