@@ -2654,7 +2654,7 @@ async function assertHome(page: Page) {
   );
 
   assert.equal(research?.expanded, 'true', 'research should default open');
-  assert.equal(research?.rows, 3, 'research should show its newest 3 rows');
+  assert.equal(research?.rows, 2, 'research should show its newest 2 rows');
   assert.ok(research?.text.includes('Research'));
   assert.equal(research?.hasShowMore, true, 'research should offer show more');
   assert.ok(research?.text.includes('Matthew Lentz'));
@@ -4369,6 +4369,13 @@ async function assertExperienceTitleHoverColors(page: Page) {
       };
     });
 
+  // The Lentz row sits past research's visible count, so reveal the older
+  // rows for this check and hide them again after.
+  const researchMore = page
+    .locator('[data-testid="experience-group"][data-group="research"]')
+    .getByTestId('experience-more-control');
+
+  await researchMore.click();
   const researchTitle = page
     .locator('[data-testid="experience-title-run"]', {
       hasText: 'Duke University Matthew Lentz',
@@ -4377,6 +4384,7 @@ async function assertExperienceTitleHoverColors(page: Page) {
 
   await researchTitle.locator('[data-testid="advisor-label"]').hover();
   const researchHover = await readHover();
+  await researchMore.click();
 
   assert.equal(
     visibleLinkText(researchHover.text),
@@ -4460,6 +4468,13 @@ async function assertExperienceTitleHoverColors(page: Page) {
 }
 
 async function assertHomeRailHoverAccents(page: Page) {
+  // The ended Lentz row sits past research's visible count, so reveal the
+  // older rows for this check and hide them again after.
+  const researchMore = page
+    .locator('[data-testid="experience-group"][data-group="research"]')
+    .getByTestId('experience-more-control');
+
+  await researchMore.click();
   const endedExperienceRow = page
     .locator('#experience li', {
       hasText: 'Duke University Matthew Lentz',
@@ -4481,6 +4496,7 @@ async function assertHomeRailHoverAccents(page: Page) {
     accent: 'o',
     label: 'ended experience row',
   });
+  await researchMore.click();
   await assertNeutralRailRowHoverAccent({
     page,
     row: publicationRow,
@@ -4680,7 +4696,7 @@ async function assertExperienceInteractions(page: Page) {
       .locator('[data-testid="rail-title"]:visible')
       .count();
 
-  assert.equal(await groupRows('research'), 3);
+  assert.equal(await groupRows('research'), 2);
   assert.equal(await groupRows('engineering'), 1);
   assert.equal(await groupRows('teaching'), 0);
 
@@ -4711,7 +4727,7 @@ async function assertExperienceInteractions(page: Page) {
     groupBox.x + groupBox.width - 4,
     toggleBox.y + toggleBox.height / 2
   );
-  assert.equal(await groupRows('research'), 3);
+  assert.equal(await groupRows('research'), 2);
 
   await page
     .locator('[data-testid="experience-group"][data-group="research"]')
@@ -4723,7 +4739,7 @@ async function assertExperienceInteractions(page: Page) {
     .locator('[data-testid="experience-group"][data-group="research"]')
     .getByTestId('experience-group-toggle')
     .click();
-  assert.equal(await groupRows('research'), 3);
+  assert.equal(await groupRows('research'), 2);
 
   const engineeringGroup = page.locator(
     '[data-testid="experience-group"][data-group="engineering"]'
@@ -4767,7 +4783,7 @@ async function assertExperienceInteractions(page: Page) {
     1,
     'show less should hide the older engineering rows again'
   );
-  assert.equal(await groupRows('research'), 3);
+  assert.equal(await groupRows('research'), 2);
   const engineeringText = (await engineeringGroup.textContent()) ?? '';
   assert.ok(engineeringText.includes('Duke Impact Investing Group'));
   assert.ok(engineeringText.includes('Collabs: Life Edit Therapeutics'));
@@ -4795,7 +4811,7 @@ async function assertExperienceInteractions(page: Page) {
   await researchMore.click();
   assert.equal(
     await groupRows('research'),
-    3,
+    2,
     'show less should hide the older research rows again'
   );
 

@@ -50,7 +50,7 @@ export const experienceGroups: ExperienceGroup[] = [
   {
     kind: 'research',
     open: true,
-    visibleCount: 3,
+    visibleCount: 2,
     roles: [
       /*
       {
