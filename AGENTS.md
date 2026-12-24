@@ -134,9 +134,10 @@ Use meaningful commit messages that describe the why.
 - **One-line compact copy:** Descriptions, summaries, excerpts, compact rails,
   course details, and previews should be concise and constrained with explicit
   one-line CSS where needed.
-- **Rail detail scale:** Publication author/type rows and writing word/time
-  metadata use `text-base` Open Sans reading copy. Rail dates remain compact
-  `text-sm` mono.
+- **Rail detail scale:** Publication author and type/venue rows use `text-sm`
+  Open Sans reading copy under the `text-base` title, so long author lists
+  stay compact. Writing word/time metadata uses `text-base` Open Sans reading
+  copy. Rail dates remain compact `text-sm` mono.
 - **Reading metadata format:** Express every word count in thousands with
   uppercase `K` and always one decimal, including counts under 1,000 and whole
   thousands, and use parenthesized minutes, e.g. `1.0K words (4 mins)`,

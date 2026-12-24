@@ -3098,15 +3098,17 @@ async function assertHome(page: Page) {
     'publication type/venue metadata should use muted date color'
   );
   assert.ok(
-    result.publicationAuthorStyles.every(matchesMetadataStyle),
-    'publication authors should use readable body-scale metadata'
+    result.publicationAuthorStyles.every((style) =>
+      matchesMetadataStyle({ ...style, fontSize: metadataStyle.fontSize })
+    ) && result.publicationAuthorStyles.every((style) => style.fontSize === 14),
+    'publication authors should be 14px Open Sans reading copy'
   );
   assert.ok(
     result.publicationMetaLineStyles.every(
       (style) =>
         style.color === result.mutedToken &&
         style.fontFamily === metadataStyle.fontFamily &&
-        style.fontSize === metadataStyle.fontSize &&
+        style.fontSize === 14 &&
         style.fontWeight === metadataStyle.fontWeight &&
         style.textTransform === metadataStyle.textTransform
     ),
@@ -4475,6 +4477,8 @@ async function assertHomeRailHoverAccents(page: Page) {
     .getByTestId('experience-more-control');
 
   await researchMore.click();
+  // The revealed row lands under the pointer; move away so it starts neutral.
+  await page.mouse.move(0, 0);
   const endedExperienceRow = page
     .locator('#experience li', {
       hasText: 'Duke University Matthew Lentz',

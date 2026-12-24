@@ -13,7 +13,7 @@ function PublicationAuthors({ authors }: { authors: string }) {
   return (
     <span
       data-testid="publication-authors"
-      className="reading-copy text-base font-normal leading-snug text-foreground"
+      className="reading-copy text-sm font-normal leading-snug text-foreground"
     >
       {authors.split(/(Islam Tayeb)/g).map((part, index) =>
         part === 'Islam Tayeb' ? (
@@ -68,7 +68,7 @@ export function Publications() {
                 <PublicationAuthors authors={publication.authors} />
                 <span
                   data-testid="publication-meta-line"
-                  className="reading-copy text-base font-normal leading-snug text-muted-foreground"
+                  className="reading-copy text-sm font-normal leading-snug text-muted-foreground"
                 >
                   <RichText
                     text={
