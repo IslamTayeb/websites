@@ -38,7 +38,7 @@ function Wordmark({ active }: { active: 'islam' | 'blog' }) {
         variant="plain"
         className={cn(
           'royb-link-hover-scope flex items-center gap-2',
-          active === 'islam' ? 'text-roy-r' : inactiveClassName
+          active === 'islam' ? 'text-roy-r-text' : inactiveClassName
         )}
       >
         <MoonGlyph />
@@ -53,7 +53,7 @@ function Wordmark({ active }: { active: 'islam' | 'blog' }) {
         variant="plain"
         className={cn(
           'royb-link-hover-scope flex items-center gap-2',
-          active === 'blog' ? 'text-roy-b' : inactiveClassName
+          active === 'blog' ? 'text-roy-b-text' : inactiveClassName
         )}
       >
         <SparkleGlyph />

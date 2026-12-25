@@ -146,12 +146,13 @@ Use meaningful commit messages that describe the why.
   vertical rhythm with `flex flex-col gap-0.5`; avoid child `mt-*` margins.
   Phones are the one exception: there the stack is `display: block` with 2px
   top margins, because a flex box cannot wrap around the floated date.
-- **Show-more actions:** Bare disclosure labels use `show more...`; labeled index
+- **Show-more actions:** Bare disclosure labels use `more...`; labeled index
   actions put the ellipsis after the destination, e.g.
-  `show more on blog...` and `show more on Scholar...`. Collapse controls use
-  `show less...`.
+  `more on blog...` and `more on Scholar...`. Collapse controls use
+  `less...`.
 - **Rail hover accents:** Neutral rail dots should hover/focus to the owning
-  section color only when the primary title hyperlink is hovered/focused. Rail
+  section color only when the primary title hyperlink is hovered/focused. Hero
+  news rows have no title link, so any link in the sentence turns the dot red. Rail
   connector lines stay grey. Already-colored state markers such as `Present`
   and `Incoming` stay fixed.
 - **Experience org marks:** Experience rows replace the square dot with the
@@ -162,7 +163,9 @@ Use meaningful commit messages that describe the why.
   moves each mark halfway toward the 12px dot's filled area. They stay centered on the shared
   rail axis and may overhang the 12px box. New marks need a tight `box` and a
   raster-measured `ink` value; simplify fine detail so the mark reads at 12px.
-- **Experience group headers:** Each group toggle runs a dotted leader from its
+- **Experience group headers:** Each group toggle starts with a `+` (closed) or
+  a dash (open, an en dash so the font check passes) set as text in the
+  label's font, size, and grey, then runs a dotted leader from its
   label to the right edge, in place of a row count. The leader is real
   underlined text (`.experience-index-leader`) sharing the label underline's
   position, thickness, and color, masked into dots every 6px. The whole row
@@ -174,11 +177,19 @@ Use meaningful commit messages that describe the why.
   column. Sentence rows (hero news) set `metaBelowOnMobile` and put the date
   on its own line under the text instead. The date comes before the title in
   the markup so it can float; desktop restores the order with the grid.
-- **Section headers:** The `§N` mark and title are ink, so they pass contrast
-  on paper and on the dark sheet. The section hue is the link hover bar at
-  rest: a 0.42em band in a 65% tint that rises into the bottom of the
-  title's letters (`.section-title-rule` with a `section-color-*` class); pass the hue
-  to `Section`/`SectionHeader` as `hue`.
+- **Section headers:** Plain ink titles with no mark, no number, and no bar,
+  flush left on the rail's left edge (one gutter left of the row text), in
+  bold uppercase mono with 0.1em tracking. Experience group labels share the
+  0.1em tracking. Sections are separated by a solid 1px hairline, the same
+  grey as the rail connectors and the footer rule.
+- **Hue as text:** The four ROYB hues fill marks, the band, tags, and bars.
+  Text never uses them directly: `--roy-*-text` is each hue moved only as far
+  as 4.5:1 needs on the sheet (wordmark), and `--roy-*-text-on-bar` also
+  clears the 20% hover bar (hovered, pressed, and focused link text). Both
+  sets have their own dark-theme values. Icons and rail marks keep the
+  original hue on hover.
+- **Feeds:** `/blog/rss.xml` and `/blog/feed.xml` stay published and
+  advertised in the page head, but no page shows a visible feed link.
 - **Contact:** The hero contact block is a card in the Tag language (1px
   dotted tag rule, tag tint, a small tag-sized `CONTACT` label). The links run on
   as one list; the first is `Email` with a copy icon that swaps to a

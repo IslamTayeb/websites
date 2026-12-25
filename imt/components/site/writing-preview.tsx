@@ -17,14 +17,7 @@ export async function WritingPreview() {
   const posts = (await getListedPosts()).slice(0, 3);
 
   return (
-    <Section
-      id="writing"
-      index="4"
-      title="Writing"
-      hue="b"
-      className="mb-4"
-      divided
-    >
+    <Section id="writing" title="Writing" className="mb-4" divided>
       <RailList>
         {posts.map((post, index) => {
           return (
@@ -61,7 +54,7 @@ export async function WritingPreview() {
         })}
         <RailActionItem testId="writing-action-row">
           <SectionActionLink href="/blog" section="b">
-            show more on blog...
+            more on blog...
           </SectionActionLink>
         </RailActionItem>
       </RailList>

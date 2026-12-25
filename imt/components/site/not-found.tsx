@@ -46,7 +46,7 @@ export function NotFound() {
             </a>
             <a
               href="/blog"
-              className={`${buttonBase} border-foreground bg-background text-foreground hover:border-roy-b hover:text-roy-b`}
+              className={`${buttonBase} border-foreground bg-background text-foreground hover:border-roy-b hover:text-roy-b-text`}
             >
               browse the blog
             </a>

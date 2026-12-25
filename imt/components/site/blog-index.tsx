@@ -6,7 +6,6 @@ import {
   postTitleTagGapClassName,
 } from '@/components/primitives/post-tags';
 import { RailItem, RailList } from '@/components/primitives/rail';
-import { SectionActionLink } from '@/components/primitives/section-action';
 import { externalWriting } from '@/data/external-writing';
 import { postHref, type BlogPost } from '@/lib/blog/posts';
 import { formatMonthYear } from '@/lib/blog/date';
@@ -23,15 +22,8 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
       </header>
       <Section
         id="posts"
-        index="1"
         title={`Index (${itemCount})`}
-        hue="b"
         headingLevel="h1"
-        action={
-          <SectionActionLink href="/blog/rss.xml" section="b">
-            rss
-          </SectionActionLink>
-        }
         className="pt-0"
       >
         <RailList testId="blog-index-rail">

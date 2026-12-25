@@ -305,7 +305,7 @@ async function assertRoybBandPlacement(page: Page) {
     const sitePageStyle = sitePage ? getComputedStyle(sitePage) : null;
     const bandStyle = band ? getComputedStyle(band) : null;
     const nextContent = document.querySelector(
-      'main > section header span, [data-testid="blog-article-title"]'
+      'main > section header :is(h1, h2), [data-testid="blog-article-title"]'
     );
     const pageRect = sitePage?.getBoundingClientRect();
 
@@ -1091,21 +1091,6 @@ async function assertHome(page: Page) {
       : null;
     const topLevelSections = [...document.querySelectorAll('main > section')];
     const rootStyle = getComputedStyle(document.documentElement);
-    const sectionMarkerData = topLevelSections.map((section) => {
-      const marker = section.querySelector<HTMLElement>('header span');
-      const style = marker ? getComputedStyle(marker) : null;
-      const rect = marker?.getBoundingClientRect();
-
-      return {
-        left: rect?.left ?? 0,
-        right: rect?.right ?? 0,
-        width: rect?.width ?? 0,
-        center: rect ? rect.left + rect.width / 2 : 0,
-        fontSize: Number.parseFloat(style?.fontSize ?? '0'),
-        fontWeight: Number.parseInt(style?.fontWeight ?? '0', 10),
-        color: style?.color ?? '',
-      };
-    });
     const bodyStyle = getComputedStyle(document.body);
     const bodyColor = bodyStyle.color;
     const bodyBackgroundColor = bodyStyle.backgroundColor;
@@ -1127,33 +1112,15 @@ async function assertHome(page: Page) {
     });
     const sectionTitleRules = topLevelSections.map((section) => {
       const heading = section.querySelector<HTMLElement>('header h2');
-      const rule = heading?.querySelector<HTMLElement>(
-        ':scope > span[data-testid="section-title-rule"].section-title-rule'
-      );
-      const style = rule ? getComputedStyle(rule) : null;
-      const hue =
-        ['r', 'o', 'y', 'b'].find((candidate) =>
-          rule?.classList.contains(`section-color-${candidate}`)
-        ) ?? '';
-      const probe = document.createElement('span');
-
-      probe.style.backgroundImage = `linear-gradient(color-mix(in oklch, var(--roy-${hue}) 65%, transparent), color-mix(in oklch, var(--roy-${hue}) 65%, transparent))`;
-      document.body.append(probe);
-      const expectedBackgroundImage = getComputedStyle(probe).backgroundImage;
-      probe.remove();
+      const header = section.querySelector<HTMLElement>('header');
+      const style = heading ? getComputedStyle(heading) : null;
 
       return {
-        exists: Boolean(rule),
-        hue,
-        holdsWholeTitle:
-          rule?.textContent === heading?.textContent &&
-          heading?.childElementCount === 1,
-        display: style?.display ?? '',
+        exists: Boolean(heading),
+        plainText: heading?.childElementCount === 0,
+        headerText: header?.textContent ?? '',
         backgroundImage: style?.backgroundImage ?? '',
-        expectedBackgroundImage,
-        backgroundSize: style?.backgroundSize ?? '',
-        backgroundPosition: style?.backgroundPosition ?? '',
-        backgroundRepeat: style?.backgroundRepeat ?? '',
+        letterSpacing: style?.letterSpacing ?? '',
       };
     });
     const sectionLabelFontWeights = topLevelSections.map((section) => {
@@ -1771,7 +1738,7 @@ async function assertHome(page: Page) {
       ...document.querySelectorAll('a, button, label'),
     ]
       .filter((element) =>
-        /show more/i.test(element.textContent?.replace(/\s+/g, ' ') ?? '')
+        /more/i.test(element.textContent?.replace(/\s+/g, ' ') ?? '')
       )
       .map((element) => {
         const style = getComputedStyle(element);
@@ -1931,7 +1898,7 @@ async function assertHome(page: Page) {
       redToken: (() => {
         const probe = document.createElement('span');
 
-        probe.style.color = 'var(--roy-r)';
+        probe.style.color = 'var(--roy-r-text)';
         document.body.append(probe);
         const color = getComputedStyle(probe).color;
         probe.remove();
@@ -2007,13 +1974,6 @@ async function assertHome(page: Page) {
       heroPortraitBorderTop: heroPortraitStyle?.borderTopWidth ?? '',
       heroPortraitObjectFit: heroPortraitStyle?.objectFit ?? '',
       heroPortraitImageRendering: heroPortraitStyle?.imageRendering ?? '',
-      sectionMarkers: topLevelSections.map(
-        (section) =>
-          section
-            .querySelector('header span')
-            ?.textContent?.replace(/\s+/g, ' ')
-            .trim() ?? ''
-      ),
       sectionLabels: topLevelSections.map(
         (section) =>
           section
@@ -2044,17 +2004,6 @@ async function assertHome(page: Page) {
       railMarkerSize: rootStyle.getPropertyValue('--rail-marker-size').trim(),
       sectionLabelLefts,
       sectionLefts,
-      sectionMarkerLefts: sectionMarkerData.map((marker) => marker.left),
-      sectionMarkerRights: sectionMarkerData.map((marker) => marker.right),
-      sectionMarkerWidths: sectionMarkerData.map((marker) => marker.width),
-      sectionMarkerCenters: sectionMarkerData.map((marker) => marker.center),
-      sectionMarkerFontSizes: sectionMarkerData.map(
-        (marker) => marker.fontSize
-      ),
-      sectionMarkerFontWeights: sectionMarkerData.map(
-        (marker) => marker.fontWeight
-      ),
-      sectionMarkerColors: sectionMarkerData.map((marker) => marker.color),
       sectionLabelColors,
       sectionTitleRules,
       sectionLabelFontWeights,
@@ -2314,7 +2263,6 @@ async function assertHome(page: Page) {
     'dotted',
     'hero portrait/text divider should be dotted'
   );
-  assert.deepEqual(result.sectionMarkers, ['§1', '§2', '§3', '§4']);
   assert.deepEqual(result.sectionLabels, [
     'About',
     'Experience',
@@ -2328,8 +2276,8 @@ async function assertHome(page: Page) {
   );
   assert.deepEqual(
     result.sectionDividerStyles.slice(1),
-    ['dotted', 'dotted', 'dotted'],
-    'homepage section separators should use dotted borders'
+    ['solid', 'solid', 'solid'],
+    'homepage section separators should be solid lines'
   );
   assert.ok(
     result.sectionDividerColors
@@ -2375,9 +2323,15 @@ async function assertHome(page: Page) {
   );
   assert.ok(
     result.sharedRowTitleLefts.every(
-      (left) => Math.abs(left - result.sectionLabelLefts[0]) <= 1
+      (left) => Math.abs(left - result.sharedRowTitleLefts[0]) <= 1
     ),
-    'rail row titles should align with top-level section labels'
+    'rail row titles should share one text edge'
+  );
+  assert.ok(
+    result.sectionLabelLefts.every(
+      (left) => Math.abs(left - result.sectionLefts[0]) <= 1
+    ),
+    'section titles should sit flush left on the rail edge'
   );
   assert.ok(
     result.sectionLefts.every(
@@ -2386,63 +2340,28 @@ async function assertHome(page: Page) {
     'top-level sections should share one left edge'
   );
   assert.ok(
-    result.sectionMarkerLefts.every(
-      (left) => Math.abs(left - result.sectionLefts[0]) <= 1
-    ),
-    'section markers should touch the section left edge'
-  );
-  assert.ok(
     result.markerLefts.every(
       (left) => Math.abs(left - result.sectionLefts[0]) <= 1
     ),
     'rail markers should touch the section left edge'
   );
   assert.ok(
-    result.sectionMarkerRights.every(
-      (right) => result.sectionLabelLefts[0] - right >= 8
-    ),
-    'section markers should remain in the rail gutter before content text'
-  );
-  assert.ok(
-    result.sectionMarkerFontSizes.every((size) => Math.round(size) === 16),
-    'section markers should follow the promoted 16px section label size'
-  );
-  assert.ok(
-    result.sectionMarkerFontWeights.every((weight) => weight >= 700) &&
-      result.sectionLabelFontWeights.every((weight) => weight >= 700),
+    result.sectionLabelFontWeights.every((weight) => weight >= 700),
     'section headers should use bold mono labels'
-  );
-  assert.ok(
-    result.sectionMarkerWidths.every((width) => Math.round(width) === 14),
-    'section marker text should have a fixed 14px width'
-  );
-  assert.deepEqual(
-    result.sectionLabelColors,
-    result.sectionMarkerColors,
-    'section title labels should match their section markers'
   );
   assert.ok(
     result.sectionLabelColors.length === 4 &&
       result.sectionLabelColors.every((color) => color === result.bodyColor),
-    `section markers and titles should be ink, not hue-colored: ${result.sectionLabelColors.join(' / ')} vs ${result.bodyColor}`
-  );
-  assert.deepEqual(
-    result.sectionTitleRules.map((rule) => rule.hue),
-    ['r', 'o', 'y', 'b'],
-    'each section title should carry its hue on the title rule span'
+    `section titles should be ink, not hue-colored: ${result.sectionLabelColors.join(' / ')} vs ${result.bodyColor}`
   );
   for (const rule of result.sectionTitleRules) {
     assert.ok(
-      rule.exists && rule.holdsWholeTitle,
-      'section title text should sit inside the title rule span'
-    );
-    assert.ok(
-      rule.display === 'inline' &&
-        rule.backgroundImage === rule.expectedBackgroundImage &&
-        rule.backgroundRepeat === 'no-repeat' &&
-        rule.backgroundPosition === '0% 100%' &&
-        / 6\.72px$/.test(rule.backgroundSize),
-      `section title should carry the 0.42em hover bar in a 65% tint of the section hue: ${JSON.stringify(rule)}`
+      rule.exists &&
+        rule.plainText &&
+        !rule.headerText.includes('§') &&
+        rule.backgroundImage === 'none' &&
+        rule.letterSpacing === '1.6px',
+      `section titles should be plain 0.1em-tracked text with no mark and no bar: ${JSON.stringify(rule)}`
     );
   }
   assert.ok(
@@ -2586,12 +2505,12 @@ async function assertHome(page: Page) {
     'navbar should not add left/right padding'
   );
   assert.ok(
-    Math.abs(result.experienceTitleLeft - result.firstGroupLabelLeft) <= 1,
-    'Experience title should align with group labels'
+    Math.abs(result.firstGroupLabelLeft - result.firstRailTitleLeft) <= 1,
+    'group labels should align with row titles'
   );
   assert.ok(
-    Math.abs(result.experienceTitleLeft - result.firstRailTitleLeft) <= 1,
-    'Experience title should align with row titles'
+    Math.abs(result.firstGroupLabelLeft - result.experienceTitleLeft - 32) <= 1,
+    'Experience title should sit one rail gutter left of the group labels'
   );
   assert.deepEqual(
     result.experienceGroupLabelStyles.map(
@@ -2616,7 +2535,7 @@ async function assertHome(page: Page) {
           result.experienceTitleStyle.textTransform &&
         Math.abs(
           Number.parseFloat(label.nameStyle.letterSpacing) -
-            label.nameStyle.fontSize * 0.2
+            label.nameStyle.fontSize * 0.1
         ) <= 0.1
     ),
     'experience group label names should use uppercase letter-spaced subheading typography'
@@ -2678,7 +2597,7 @@ async function assertHome(page: Page) {
   assert.equal(research?.expanded, 'true', 'research should default open');
   assert.equal(researchDefaultRows, 1, 'research should show its newest row');
   assert.ok(research?.text.includes('Research'));
-  assert.equal(research?.hasShowMore, true, 'research should offer show more');
+  assert.equal(research?.hasShowMore, true, 'research should offer more');
   assert.ok(research?.text.includes('Matthew Lentz'));
   assert.ok(research?.text.includes('May 2026 - Jul 2026'));
   assert.ok(
@@ -2806,7 +2725,7 @@ async function assertHome(page: Page) {
   assert.equal(
     engineering?.hasShowMore,
     true,
-    'engineering should offer show more for its other rows'
+    'engineering should offer more for its other rows'
   );
   assert.ok(
     engineering?.visibleTitles.length === 1 &&
@@ -2830,7 +2749,7 @@ async function assertHome(page: Page) {
   );
   assert.equal(teaching?.expanded, 'false');
   assert.equal(teaching?.rows, 0, 'teaching should default collapsed');
-  assert.equal(teaching?.hasShowMore, false, 'teaching should not show more');
+  assert.equal(teaching?.hasShowMore, false, 'teaching should not more');
   assert.ok(teaching?.text.includes('Teaching'));
   assert.equal(openSource?.expanded, 'false');
   assert.equal(openSource?.rows, 0, 'open source should default collapsed');
@@ -3036,8 +2955,9 @@ async function assertHome(page: Page) {
     'writing see-more action should not add extra top padding'
   );
   assert.ok(
-    Math.abs(result.writingActionRail.linkLeft - result.sectionLabelLefts[0]) <=
-      1,
+    Math.abs(
+      result.writingActionRail.linkLeft - result.sharedRowTitleLefts[0]
+    ) <= 1,
     'writing see-more action should align with the rail text edge'
   );
   assert.ok(
@@ -3104,7 +3024,7 @@ async function assertHome(page: Page) {
   );
   assert.ok(
     Math.abs(
-      result.publicationActionRail.linkLeft - result.sectionLabelLefts[0]
+      result.publicationActionRail.linkLeft - result.sharedRowTitleLefts[0]
     ) <= 1,
     'publication see-more action should align with the rail text edge'
   );
@@ -3255,7 +3175,7 @@ async function assertHome(page: Page) {
     result.showMoreActionStyles.every(
       (style) => style.color === result.mutedToken
     ),
-    'show more actions should use the same muted grey as metadata labels'
+    'more actions should use the same muted grey as metadata labels'
   );
   assert.ok(
     result.highlightedLinkClassNames.every((className) =>
@@ -3270,17 +3190,17 @@ async function assertHome(page: Page) {
         style.fontSize === 14 &&
         style.textTransform === 'none'
     ),
-    'show more actions should stay date-sized normal text without CSS text transforms'
+    'more actions should stay date-sized normal text without CSS text transforms'
   );
   assert.ok(
     result.showMoreActionStyles.every(
-      (style) => Math.abs(style.left - result.sectionLabelLefts[0]) <= 1
+      (style) => Math.abs(style.left - result.sharedRowTitleLefts[0]) <= 1
     ),
-    'show more actions should align with the rail text edge'
+    'more actions should align with the rail text edge'
   );
   assert.equal(result.footerBorderTopWidth, 1);
-  assert.ok(result.bodyText.includes('show more on Scholar...'));
-  assert.ok(result.bodyText.includes('show more on blog...'));
+  assert.ok(result.bodyText.includes('more on Scholar...'));
+  assert.ok(result.bodyText.includes('more on blog...'));
   assert.equal(result.footerUpdateText, `Last updated ${lastUpdated}`);
   assert.equal(
     result.footerQuoteExists,
@@ -3675,7 +3595,7 @@ async function assertMobileRailDateLayout({
 
         return {
           text: date.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-          // Rows in closed groups or past "show more..." are unrendered.
+          // Rows in closed groups or past "more..." are unrendered.
           visible: date.checkVisibility(),
           whiteSpace: style.whiteSpace,
           float: style.float,
@@ -4042,20 +3962,20 @@ async function assertMobileHomeWrappedHighlights(page: Page) {
     page,
     selector: '#experience a[href="https://sites.duke.edu/navid/"]',
     label: 'mobile experience advisor org link',
-    colorVariable: 'var(--roy-o)',
+    colorVariable: 'var(--roy-o-text-on-bar)',
   });
   await researchMore.click();
   await assertWrappedInlineHighlight({
     page,
     selector: '#writing a[href="/blog/one-to-zero"]',
     label: 'mobile home writing title',
-    colorVariable: 'var(--roy-b)',
+    colorVariable: 'var(--roy-b-text-on-bar)',
   });
   await assertWrappedInlineHighlight({
     page,
     selector: '#publications [data-testid="publication-title"]',
     label: 'mobile publication title',
-    colorVariable: 'var(--roy-y)',
+    colorVariable: 'var(--roy-y-text-on-bar)',
   });
 }
 
@@ -4066,7 +3986,7 @@ async function assertMobileBlogWrappedHighlight(page: Page) {
     // line at 390px.
     selector: '#posts a[href="/blog/one-to-zero"]',
     label: 'mobile blog index title',
-    colorVariable: 'var(--roy-b)',
+    colorVariable: 'var(--roy-b-text-on-bar)',
   });
 }
 
@@ -4084,7 +4004,7 @@ async function assertPublicationTitleUnderline(page: Page) {
     const style = title ? getComputedStyle(title) : null;
     const probe = document.createElement('span');
 
-    probe.style.color = 'var(--roy-y)';
+    probe.style.color = 'var(--roy-y-text-on-bar)';
     document.body.append(probe);
 
     const yellowToken = getComputedStyle(probe).color;
@@ -4113,6 +4033,7 @@ type ExperienceGroupToggleHighlightResult = {
   skipInk: string;
   leaderColor: string;
   orangeToken: string;
+  orangeTextToken: string;
 };
 
 async function readExperienceGroupToggleHighlight(
@@ -4134,6 +4055,10 @@ async function readExperienceGroupToggleHighlight(
 
     const orangeToken = getComputedStyle(probe).color;
 
+    probe.style.color = 'var(--roy-o-text-on-bar)';
+
+    const orangeTextToken = getComputedStyle(probe).color;
+
     probe.remove();
 
     return {
@@ -4143,6 +4068,7 @@ async function readExperienceGroupToggleHighlight(
       skipInk: style?.textDecorationSkipInk ?? '',
       leaderColor: leader ? getComputedStyle(leader).textDecorationColor : '',
       orangeToken,
+      orangeTextToken,
     };
   }, stateSelector);
 }
@@ -4155,7 +4081,7 @@ function assertExperienceGroupToggleHighlight(
     result.boxShadow.includes('inset'),
     `experience group label should highlight on ${state}`
   );
-  assert.equal(result.color, result.orangeToken);
+  assert.equal(result.color, result.orangeTextToken);
   assert.equal(result.decoration, 'none');
   assert.equal(result.skipInk, 'auto');
   assert.equal(
@@ -4299,7 +4225,7 @@ async function assertExperienceLastRowConnectors(page: Page) {
       ),
     ].map((group) => ({
       kind: group.dataset.group ?? '',
-      // Roles only: the "show more..." action row has no dot, and roles past
+      // Roles only: the "more..." action row has no dot, and roles past
       // a group's visible count are hidden until it is checked. A closed
       // group's rows are all unrendered, so those keep every role.
       rows: [...group.querySelectorAll<HTMLElement>('li')]
@@ -4362,7 +4288,7 @@ async function assertExperienceTitleHoverColors(page: Page) {
       const foregroundProbe = document.createElement('span');
       const mutedProbe = document.createElement('span');
 
-      probe.style.color = 'var(--roy-o)';
+      probe.style.color = 'var(--roy-o-text-on-bar)';
       foregroundProbe.style.color = 'var(--foreground)';
       mutedProbe.style.color = 'var(--muted-foreground)';
       document.body.append(probe);
@@ -4522,6 +4448,50 @@ async function assertHomeRailHoverAccents(page: Page) {
     accent: 'o',
     label: 'ended experience row',
   });
+  const newsRow = page.locator('[data-testid="hero-news-row"]').first();
+
+  await assertNeutralRailRowHoverAccent({
+    page,
+    row: newsRow,
+    hoverSource: newsRow.locator('a').first(),
+    accent: 'r',
+    label: 'news row',
+  });
+
+  const toggleSigns = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="experience-group"]'
+      ),
+    ].map((group) => {
+      const sign = group.querySelector<HTMLElement>(
+        '[data-testid="experience-group-arrow"]'
+      );
+      const label = group.querySelector<HTMLElement>(
+        '[data-testid="experience-group-label-name"]'
+      );
+      const signStyle = sign ? getComputedStyle(sign) : null;
+      const labelStyle = label ? getComputedStyle(label) : null;
+
+      return {
+        open: group.hasAttribute('open'),
+        text: sign?.innerText.trim() ?? '',
+        matchesLabel:
+          signStyle?.fontFamily === labelStyle?.fontFamily &&
+          signStyle?.fontSize === labelStyle?.fontSize &&
+          signStyle?.fontWeight === labelStyle?.fontWeight &&
+          signStyle?.color === labelStyle?.color,
+      };
+    })
+  );
+
+  assert.ok(
+    toggleSigns.length === 4 &&
+      toggleSigns.every(
+        (sign) => sign.text === (sign.open ? '–' : '+') && sign.matchesLabel
+      ),
+    `experience group toggles should show + closed and a dash open, in the label's font and grey: ${JSON.stringify(toggleSigns)}`
+  );
   await assertNeutralRailRowHoverAccent({
     page,
     row: publicationRow,
@@ -4568,7 +4538,7 @@ async function assertWordmarkHoverHighlight(page: Page) {
     const iconStyle = icon ? getComputedStyle(icon) : null;
     const probe = document.createElement('span');
 
-    probe.style.color = 'var(--roy-r)';
+    probe.style.color = 'var(--roy-r-text-on-bar)';
     document.body.append(probe);
 
     const redToken = getComputedStyle(probe).color;
@@ -4610,7 +4580,7 @@ async function assertKeyboardFocus(page: Page) {
       const probe = document.createElement('span');
 
       probe.style.color = 'var(--foreground)';
-      probe.style.backgroundColor = 'var(--section-color)';
+      probe.style.backgroundColor = 'var(--section-text-on-bar)';
       element.append(probe);
       const foreground = getComputedStyle(probe).color;
       const sectionColor = getComputedStyle(probe).backgroundColor;
@@ -4783,14 +4753,14 @@ async function assertExperienceInteractions(page: Page) {
   );
   await engineeringGroup.getByTestId('experience-group-toggle').click();
   assert.equal(await groupRows('engineering'), 1);
-  assert.equal((await engineeringMore.innerText()).trim(), 'show more...');
+  assert.equal((await engineeringMore.innerText()).trim(), 'more...');
   await engineeringMore.click();
   assert.equal(
     await groupRows('engineering'),
     3,
-    'show more should reveal the other two engineering rows'
+    'more should reveal the other two engineering rows'
   );
-  assert.equal((await engineeringMore.innerText()).trim(), 'show less...');
+  assert.equal((await engineeringMore.innerText()).trim(), 'less...');
   assert.deepEqual(
     await engineeringGroup
       .locator('li > [data-testid="rail-connector"]')
@@ -4808,7 +4778,7 @@ async function assertExperienceInteractions(page: Page) {
   assert.equal(
     await groupRows('engineering'),
     1,
-    'show less should hide the older engineering rows again'
+    'less should hide the older engineering rows again'
   );
   assert.equal(await groupRows('research'), 1);
   const engineeringText = (await engineeringGroup.textContent()) ?? '';
@@ -4825,21 +4795,21 @@ async function assertExperienceInteractions(page: Page) {
   assert.equal(
     await page.getByTestId('experience-more-control').count(),
     2,
-    'only research and engineering should render a show more control'
+    'only research and engineering should render a more control'
   );
-  assert.equal((await researchMore.innerText()).trim(), 'show more...');
+  assert.equal((await researchMore.innerText()).trim(), 'more...');
   await researchMore.click();
   assert.equal(
     await groupRows('research'),
     5,
-    'show more should reveal the older research rows'
+    'more should reveal the older research rows'
   );
-  assert.equal((await researchMore.innerText()).trim(), 'show less...');
+  assert.equal((await researchMore.innerText()).trim(), 'less...');
   await researchMore.click();
   assert.equal(
     await groupRows('research'),
     1,
-    'show less should hide the older research rows again'
+    'less should hide the older research rows again'
   );
 
   await page
@@ -4987,10 +4957,10 @@ async function assertExperienceInteractions(page: Page) {
 async function expectNoTeachingShowMore(page: Page) {
   const count = await page
     .locator('[data-testid="experience-group"][data-group="teaching"]')
-    .getByRole('button', { name: 'show more...' })
+    .getByRole('button', { name: 'more...' })
     .count();
 
-  assert.equal(count, 0, 'teaching should not render show more');
+  assert.equal(count, 0, 'teaching should not render more');
 }
 
 async function assertHeroLinksHoverHighlight(page: Page) {
@@ -5008,7 +4978,7 @@ async function assertHeroLinksHoverHighlight(page: Page) {
     );
     const probe = document.createElement('span');
 
-    probe.style.color = 'var(--roy-r)';
+    probe.style.color = 'var(--roy-r-text-on-bar)';
     document.body.append(probe);
 
     const linkColor = link ? getComputedStyle(link).color : '';
@@ -5287,47 +5257,22 @@ async function assertBlogIndex(page: Page) {
   assert.equal(result.canonicalHref, 'https://imt.sh/blog');
   assert.equal(result.ogUrl, 'https://imt.sh/blog');
   assert.deepEqual(result.h1Texts, [`Index (${result.itemCount})`]);
-  assert.equal(result.marker, '§1');
+  assert.equal(result.marker, '', 'blog index header should carry no mark');
   assert.equal(result.heading, `Index (${result.itemCount})`);
   assert.equal(
     result.headingColor,
-    result.markerColor,
-    'blog index title should match its section marker'
+    result.bodyColor,
+    'blog index title should be ink, not hue-colored'
   );
   assert.equal(
-    result.headingColor,
-    result.bodyColor,
-    'blog index marker and title should be ink, not hue-colored'
+    result.titleRule.className,
+    '',
+    'blog index title should be plain text with no rule span'
   );
-  assert.ok(
-    result.titleRule.className.includes('section-color-b') &&
-      result.titleRule.text === result.heading &&
-      result.titleRule.display === 'inline' &&
-      result.titleRule.backgroundImage ===
-        result.titleRule.expectedBackgroundImage &&
-      / 6\.72px$/.test(result.titleRule.backgroundSize),
-    `blog index title should carry the 0.42em hover bar in a 65% blue tint: ${JSON.stringify(result.titleRule)}`
-  );
-  assert.ok(
-    result.rss.count === 1 &&
-      result.rss.text === 'rss' &&
-      result.rss.href === '/blog/rss.xml' &&
-      result.rss.target === '' &&
-      result.rss.insideHeaderRow,
-    `blog index header should offer one rss link to the RSS feed: ${JSON.stringify(result.rss)}`
-  );
-  assert.ok(
-    result.rss.fontFamily.includes('monospace') &&
-      result.rss.fontSize === '14px' &&
-      result.rss.color === result.mutedToken &&
-      result.rss.textDecorationLine.includes('underline'),
-    `rss link should be a muted mono underlined action: ${JSON.stringify(result.rss)}`
-  );
-  assert.ok(
-    Math.abs(result.rss.rightDelta) <= 1 &&
-      result.rss.leftOfHeading > 0 &&
-      result.rss.sameRow,
-    `rss link should sit right-aligned on the index header row: ${JSON.stringify(result.rss)}`
+  assert.equal(
+    result.rss.count,
+    0,
+    'blog index header should not show an rss link'
   );
   assert.deepEqual(
     result.feedLinks,
@@ -5342,8 +5287,8 @@ async function assertBlogIndex(page: Page) {
     'blog index section should touch the main document content edge'
   );
   assert.ok(
-    Math.abs(result.headingLeft - result.firstRailTitleLeft) <= 1,
-    'blog index heading should align with blog rail row titles'
+    Math.abs(result.headingLeft - result.sectionLeft) <= 1,
+    'blog index heading should sit flush left on the rail edge'
   );
   assert.ok(
     result.headerFirstRowGap >= 11 && result.headerFirstRowGap <= 13,
@@ -5709,7 +5654,7 @@ async function assertArticle(page: Page) {
     });
     const blueProbe = document.createElement('span');
 
-    blueProbe.style.color = 'var(--roy-b)';
+    blueProbe.style.color = 'var(--roy-b-text-on-bar)';
     document.body.append(blueProbe);
     const blueToken = getComputedStyle(blueProbe).color;
     blueProbe.remove();
@@ -6113,7 +6058,7 @@ async function assertArticle(page: Page) {
       );
       const probe = document.createElement('span');
 
-      probe.style.color = 'var(--roy-b)';
+      probe.style.color = 'var(--roy-b-text-on-bar)';
       document.body.append(probe);
 
       const blueToken = getComputedStyle(probe).color;

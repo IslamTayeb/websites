@@ -49,6 +49,8 @@
   --color-roy-o: var(--roy-o);
   --color-roy-y: var(--roy-y);
   --color-roy-b: var(--roy-b);
+  --color-roy-r-text: var(--roy-r-text);
+  --color-roy-b-text: var(--roy-b-text);
   --color-ring: var(--ring);
   --color-border: var(--border);
   --color-muted-foreground: var(--muted-foreground);
@@ -77,6 +79,18 @@
   --roy-o: oklch(0.7 0.2 55);
   --roy-y: #ffba06;
   --roy-b: oklch(0.55 0.18 250);
+  /* each hue as plain text on paper: the original, darkened only as
+     far as 4.5:1 needs (WCAG AA). Blue already passes. */
+  --roy-r-text: oklch(0.585 0.24 27);
+  --roy-o-text: oklch(0.565 0.2 55);
+  --roy-y-text: oklch(0.558 0.17 81);
+  --roy-b-text: var(--roy-b);
+  /* the four hues as text. Each is the same hue darkened until it
+     reaches 4.5:1 on paper and on its own 20% highlight bar (WCAG AA). */
+  --roy-r-text-on-bar: oklch(0.475 0.24 27);
+  --roy-o-text-on-bar: oklch(0.52 0.2 55);
+  --roy-y-text-on-bar: oklch(0.53 0.17 81);
+  --roy-b-text-on-bar: oklch(0.48 0.18 250);
   --code-keyword: #007020;
   --code-title: #06287e;
   --code-string: #4070a0;
@@ -114,6 +128,16 @@
    JavaScript, by the system preference. */
 @utility theme-dark {
   color-scheme: dark;
+  /* plain text on the dark sheet. Orange and yellow already pass. */
+  --roy-r-text: oklch(0.635 0.24 27);
+  --roy-o-text: var(--roy-o);
+  --roy-y-text: var(--roy-y);
+  --roy-b-text: oklch(0.605 0.18 250);
+  /* text hues lightened to 4.5:1 on the dark sheet and bar. */
+  --roy-r-text-on-bar: oklch(0.72 0.24 27);
+  --roy-o-text-on-bar: oklch(0.705 0.2 55);
+  --roy-y-text-on-bar: var(--roy-y);
+  --roy-b-text-on-bar: oklch(0.655 0.18 250);
   --background: #1a1a1a;
   --ledger-background: #141414;
   --ledger-line: color-mix(
@@ -328,7 +352,7 @@
   .royb-link-hover-scope:active .royb-link.royb-link-highlight,
   .royb-link-hover-scope:focus-visible .royb-link.royb-link-highlight {
     box-shadow: inset 0 -0.42em 0 var(--link-hover-highlight);
-    color: var(--section-color, var(--roy-b));
+    color: var(--section-text-on-bar, var(--roy-b-text-on-bar));
     text-decoration-line: none;
   }
   .royb-link-hover-scope:active .royb-link-hover-icon,
@@ -339,7 +363,7 @@
     .royb-link.royb-link-highlight:hover,
     .royb-link-hover-scope:hover .royb-link.royb-link-highlight {
       box-shadow: inset 0 -0.42em 0 var(--link-hover-highlight);
-      color: var(--section-color, var(--roy-b));
+      color: var(--section-text-on-bar, var(--roy-b-text-on-bar));
       text-decoration-line: none;
     }
     .royb-link-hover-scope:hover .royb-link-hover-icon {
@@ -347,7 +371,7 @@
     }
   }
   /* The connector under the last role shown by default: dashed while older
-     roles are hidden, solid once "show more..." is checked. */
+     roles are hidden, solid once "more..." is checked. */
   .experience-more-edge {
     background-color: transparent;
     background-image: repeating-linear-gradient(
@@ -386,14 +410,7 @@
      bottom of the title's letters. Inline, so it is measured from the text's
      own box like a hovered link; it stops short of the last letter's
      trailing letter-spacing. */
-  .section-title-rule {
-    display: inline;
-    background: linear-gradient(
-        color-mix(in oklch, var(--section-color) 65%, transparent),
-        color-mix(in oklch, var(--section-color) 65%, transparent)
-      )
-      left bottom / calc(100% - 0.2em) 0.42em no-repeat;
-  }
+  /* TRIAL (style F): the exact link hover state at rest, bar plus hue text. */
   .royb-link sub,
   .article-prose a sub {
     text-decoration-skip-ink: auto;
@@ -435,18 +452,28 @@
   }
   .section-color-r {
     --section-color: var(--roy-r);
+    --section-text: var(--roy-r-text);
+    --section-text-on-bar: var(--roy-r-text-on-bar);
   }
   .section-color-o {
     --section-color: var(--roy-o);
+    --section-text: var(--roy-o-text);
+    --section-text-on-bar: var(--roy-o-text-on-bar);
   }
   .section-color-y {
     --section-color: var(--roy-y);
+    --section-text: var(--roy-y-text);
+    --section-text-on-bar: var(--roy-y-text-on-bar);
   }
   .section-color-b {
     --section-color: var(--roy-b);
+    --section-text: var(--roy-b-text);
+    --section-text-on-bar: var(--roy-b-text-on-bar);
   }
   .section-color-n {
     --section-color: var(--foreground);
+    --section-text: var(--foreground);
+    --section-text-on-bar: var(--foreground);
   }
   .article-meta-row {
     display: flex;
@@ -582,13 +609,13 @@
   .article-prose a:active,
   .article-prose a:focus-visible {
     background-size: 100% 100%;
-    color: var(--section-color, var(--roy-b));
+    color: var(--section-text-on-bar, var(--roy-b-text-on-bar));
     text-decoration-line: none;
   }
   @media (hover: hover) {
     .article-prose a:hover {
       background-size: 100% 100%;
-      color: var(--section-color, var(--roy-b));
+      color: var(--section-text-on-bar, var(--roy-b-text-on-bar));
       text-decoration-line: none;
     }
   }

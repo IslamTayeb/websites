@@ -77,13 +77,25 @@ function ContactIndex() {
   );
 }
 
-function HeroSegment({ segment }: { segment: TextSegment }) {
+function HeroSegment({
+  segment,
+  railHoverSource = false,
+}: {
+  segment: TextSegment;
+  // In a rail row, hovering this link also colors the row's dot.
+  railHoverSource?: boolean;
+}) {
   if (!segment.href) {
     return segment.text;
   }
 
   return (
-    <ExternalLink href={segment.href} section="r" className="text-foreground">
+    <ExternalLink
+      href={segment.href}
+      section="r"
+      className="text-foreground"
+      data-rail-hover-source={railHoverSource ? 'true' : undefined}
+    >
       {segment.text}
     </ExternalLink>
   );
@@ -125,8 +137,13 @@ function News() {
             dotClassName="bg-foreground/75"
             titleClassName="reading-copy font-normal leading-snug site-desktop:truncate"
             title={item.segments.map((segment, segmentIndex) => (
-              <HeroSegment key={segmentIndex} segment={segment} />
+              <HeroSegment
+                key={segmentIndex}
+                segment={segment}
+                railHoverSource
+              />
             ))}
+            hoverAccent="r"
             meta={item.date}
             metaBelowOnMobile
             connector={index < visibleNews.length - 1 ? 'solid' : 'none'}
@@ -142,7 +159,7 @@ export function Hero() {
     <section id="about" data-testid="hero-section" className="pb-4 pt-0">
       <div className="flex w-full flex-col">
         <h1 className="sr-only">Islam Tayeb</h1>
-        <SectionHeader index="1" title="About" hue="r" />
+        <SectionHeader title="About" />
         <div
           data-testid="hero-content"
           className="flex flex-col gap-3 site-desktop:grid site-desktop:grid-cols-[30%_minmax(0,1fr)] site-desktop:gap-3"

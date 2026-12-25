@@ -24,7 +24,7 @@ type DescriptionSegment = { text: string; href?: string };
 const advisorTextClassName =
   'reading-copy text-base font-normal leading-tight text-muted-foreground';
 const advisorHoverClassName =
-  'group-hover/experience-title:text-roy-o group-focus-visible/experience-title:text-roy-o';
+  'group-hover/experience-title:text-[var(--roy-o-text-on-bar)] group-focus-visible/experience-title:text-[var(--roy-o-text-on-bar)]';
 
 function AdvisorLabel({ role }: { role: Role }) {
   const className = cn(
@@ -156,7 +156,7 @@ function LinkedDescription({
 function RailGroup({ group }: { group: ExperienceGroup }) {
   const roles = group.roles;
   // Roles past `visibleCount` stay in the page but hidden until the
-  // "show more..." checkbox is checked, so the group needs no page script.
+  // "more..." checkbox is checked, so the group needs no page script.
   const visibleCount = group.visibleCount ?? roles.length;
   const hasHidden = roles.length > visibleCount;
   const markerHeights = roles.map((role) =>
@@ -176,7 +176,7 @@ function RailGroup({ group }: { group: ExperienceGroup }) {
         );
         const isHiddenRole = hasHidden && index >= visibleCount;
         // The last role shown by default trails off dashed toward
-        // "show more...", and turns solid once the older roles follow it.
+        // "more...", and turns solid once the older roles follow it.
         const isMoreEdge = hasHidden && index === visibleCount - 1;
 
         return (
@@ -265,10 +265,10 @@ function RailGroup({ group }: { group: ExperienceGroup }) {
           >
             <input type="checkbox" className="sr-only" />
             <span className="group-has-[:checked]/experience-more:hidden">
-              show more...
+              more...
             </span>
             <span className="hidden group-has-[:checked]/experience-more:inline">
-              show less...
+              less...
             </span>
           </label>
         </RailActionItem>
@@ -277,15 +277,19 @@ function RailGroup({ group }: { group: ExperienceGroup }) {
   );
 }
 
+// A plus while the group is closed, a minus while it is open. They are text
+// in the label's own font, size and grey, so the toggle reads as part of it.
 function FilledDisclosureArrow() {
   return (
     <span
       data-testid="experience-group-arrow"
-      className="royb-link-hover-icon section-color-o inline-flex h-[var(--rail-marker-size)] w-[var(--rail-marker-size)] items-center justify-center text-current"
+      className="royb-link-hover-icon section-color-o inline-flex h-[var(--rail-marker-size)] w-[var(--rail-marker-size)] items-center justify-center leading-none text-current"
       aria-hidden
     >
-      <span className="block h-0 w-0 border-y-[5px] border-l-[7px] border-y-transparent border-l-current group-open/experience-group:hidden" />
-      <span className="hidden h-0 w-0 border-x-[5px] border-t-[7px] border-x-transparent border-t-current group-open/experience-group:block" />
+      <span className="group-open/experience-group:hidden">+</span>
+      {/* An en dash: it draws as a minus in the mono face, and the site's
+          font check already knows it. */}
+      <span className="hidden group-open/experience-group:inline">–</span>
     </span>
   );
 }
@@ -326,7 +330,7 @@ function RailGroupBlock({
         >
           <span
             data-testid="experience-group-label-name"
-            className="uppercase tracking-[0.2em]"
+            className="uppercase tracking-[0.1em]"
           >
             {label}
           </span>
@@ -348,7 +352,7 @@ function RailGroupBlock({
 
 export function Experience() {
   return (
-    <Section id="experience" index="2" title="Experience" hue="o" divided>
+    <Section id="experience" title="Experience" divided>
       <div className="flex w-full flex-col">
         {experienceGroups.map((group, index) => (
           <RailGroupBlock

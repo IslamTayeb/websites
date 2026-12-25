@@ -34,13 +34,7 @@ function PublicationAuthors({ authors }: { authors: string }) {
 
 export function Publications() {
   return (
-    <Section
-      id="publications"
-      index="3"
-      title="Selected Publications"
-      hue="y"
-      divided
-    >
+    <Section id="publications" title="Selected Publications" divided>
       <RailList testId="publication-rail">
         {publications.map((publication, index) => (
           <RailItem
@@ -87,7 +81,7 @@ export function Publications() {
         ))}
         <RailActionItem testId="publication-action-row">
           <SectionActionLink href={scholarProfileUrl} section="y">
-            show more on Scholar...
+            more on Scholar...
           </SectionActionLink>
         </RailActionItem>
       </RailList>

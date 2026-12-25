@@ -40,7 +40,7 @@ export type ExperienceGroup = {
   kind: 'research' | 'engineering' | 'teaching' | 'open-source';
   // Start expanded. Other groups open on click.
   open?: boolean;
-  // Show only the newest `visibleCount` roles until "show more..." is
+  // Show only the newest `visibleCount` roles until "more..." is
   // checked. Omit to show every role.
   visibleCount?: number;
   roles: ExperienceRole[];

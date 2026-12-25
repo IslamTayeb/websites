@@ -41,7 +41,7 @@ typography:
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
     fontSize: '1rem'
     fontWeight: 700
-    letterSpacing: '0.2em'
+    letterSpacing: '0.1em'
   meta:
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
     fontSize: '0.875rem'
@@ -110,7 +110,7 @@ the two ever disagree.
 **Creative North Star: "The Ruled Ledger"**
 
 The site is one bordered paper sheet lying on ruled ledger lines. Everything on
-the sheet is an entry: a section mark (§1, §2), a title, a date in mono, one
+the sheet is an entry: a plain section title, an entry title, a date in mono, one
 line of detail. Hard ink rules and square corners carry the structure; there is
 no ornament that does not mark a boundary or a state.
 
@@ -143,13 +143,13 @@ Warm near-white paper, near-black ink, and four saturated section hues.
 
 ### Primary
 
-- **ROYB Red** (`oklch(0.62 0.24 27)`): §1 About and the `islam tayeb` wordmark.
+- **ROYB Red** (`oklch(0.62 0.24 27)`): About and the `islam tayeb` wordmark.
   Links in the hero.
-- **ROYB Orange** (`oklch(0.7 0.2 55)`): §2 Experience. Its close sibling
+- **ROYB Orange** (`oklch(0.7 0.2 55)`): Experience. Its close sibling
   **Focus Orange** (`oklch(0.68 0.2 45)`) is the text selection and the "present / incoming" experience marker.
-- **ROYB Yellow** (`#ffba06`): §3 Selected Publications; the `technical`
+- **ROYB Yellow** (`#ffba06`): Selected Publications; the `technical`
   tag fill.
-- **ROYB Blue** (`oklch(0.55 0.18 250)`): §4 Writing, the `/blog` surface, all
+- **ROYB Blue** (`oklch(0.55 0.18 250)`): Writing, the `/blog` surface, all
   article links, blockquote rule, code scrollbar. The default link color.
 
 ### Neutral
@@ -162,7 +162,7 @@ Warm near-white paper, near-black ink, and four saturated section hues.
 - **Muted Ink** (`oklch(0.52 0.006 70)`): dates, metadata, captions. Dark:
   `oklch(0.708 0 0)`.
 - **Wash** (`oklch(0.95 0.003 90)`): inline code, table header and zebra rows.
-- **Hairline** (`oklch(0.9 0.004 80)`): rail connectors, dotted dividers,
+- **Hairline** (`oklch(0.9 0.004 80)`): rail connectors, section dividers,
   footer rule. Dark: white at 10%.
 
 ### Named Rules
@@ -196,9 +196,8 @@ for anything that is an index rather than a sentence.
 - **Body** (400, 1rem, leading 1.625 in articles, 1.375 in the hero and
   rails): all reading copy, including publication author rows and word
   counts.
-- **Section label** (mono 700, 1rem, uppercase, 0.2em tracking, ink): the
-  `§N TITLE` header, with the link hover bar (0.42em, 65% section tint)
-  behind the bottom of the title.
+- **Section label** (mono 700, 1rem, uppercase, 0.1em tracking, ink): the
+  section title, with no mark and no bar.
 - **Meta** (mono 400, 0.875rem, muted): dates, footer, show-more actions,
   hero contact block.
 - **Tag** (mono 400, 11px, uppercase, 0.12em tracking, leading 1).
@@ -244,8 +243,8 @@ Layering inside the page is done with rules and the Wash tone.
 
 - Corner radius is 0 on every element, including scrollbars.
 - Borders are 1px. Solid ink for the page frame and the ROYB band's top and
-  bottom; solid hairline for rail connectors and the footer rule; dotted for
-  section dividers, the hero column rule, and tags; dashed for a connector
+  bottom; solid hairline for rail connectors, section dividers, and the footer rule;
+  dotted for the hero column rule, tags, and the contact card; dashed for a connector
   that leads to hidden entries.
 - Underlines are 1.5px, offset 0.1em, at 42% of the text color.
 - The rail marker is a 12px square. Experience rows swap it for a monochrome
@@ -270,14 +269,14 @@ outline with a 2px offset.
 **ROYB band.** A 9px strip of four equal hard-stopped blocks (red, orange,
 yellow, blue) with 1px ink rules above and below and none at the sides.
 
-**Section header.** `§N` in a 32px gutter column, then the uppercase tracked
-title, both in ink, with the link hover bar (0.42em, 65% section tint) behind
-the bottom of the title. An
-optional action sits at the right.
+**Section header.** The uppercase tracked title in ink, flush left on the
+rail's left edge, with no mark and no bar. An optional action sits at the
+right.
 
 **Link.** Ink text with a 42% underline. On hover, press, or focus the
 underline is replaced by a highlighter band (bottom 0.42em, section color at
-20%) and the text takes the section color. Icon-plus-text links keep the icon
+20%) and the text takes the section's readable text shade
+(`--roy-*-text-on-bar`, 4.5:1 on the sheet and on the band). Icon-plus-text links keep the icon
 outside the underline. A `plain` variant has no underline and only changes
 color.
 
@@ -286,7 +285,8 @@ at both ends), 600-weight title, right-aligned mono date, one-line detail. The
 marker takes the section color only while the title link is hovered or
 focused.
 
-**Experience group header.** A whole-row toggle (`<details>`): the label, then
+**Experience group header.** A whole-row toggle (`<details>`): a `+` or a
+dash in the label's own font and grey, the label, then
 a dotted leader to the right edge made of real underline masked every 6px.
 Label and dots turn solid section orange on hover, press, and focus.
 
@@ -294,8 +294,8 @@ Label and dots turn solid section orange on hover, press, and focus.
 tinted by tone. `technical` yellow, `opinion` red, `personal` blue,
 `external` neutral with an icon.
 
-**Show-more action.** Mono 14px muted link text: `show more...`,
-`show more on blog...`, `show less...`.
+**Show-more action.** Mono 14px muted link text: `more...`,
+`more on blog...`, `less...`.
 
 **Article prose.** 16px Open Sans at 1.625 leading, 1rem between blocks. Blue
 links with the same highlighter band. Code blocks on a flat tinted ground with
@@ -312,7 +312,7 @@ a second line.
 ### Do:
 
 - **Do** keep every corner at radius 0 and every border at 1px.
-- **Do** give each section one hue and use it only for that section's title rule,
+- **Do** give each section one hue and use it only for that section's marks,
   hover states, and tags.
 - **Do** set dates, counts, labels, and controls in mono; sentences in Open
   Sans.
