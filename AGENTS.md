@@ -130,7 +130,10 @@ Use meaningful commit messages that describe the why.
   `@media (hover: hover)`, as Tailwind's `hover:` classes already do. A touch
   screen keeps a tapped element hovered until the next tap elsewhere, so an
   ungated hover color sticks. Touch feedback comes from `:active`, which
-  clears on release.
+  clears on release. A pressed rail title colors its dot like a hover does.
+  The browser's own tap flash is off (`-webkit-tap-highlight-color`), and an
+  empty `touchstart` listener in the inline script lets iOS Safari apply
+  `:active`.
 - **One-line compact copy:** Descriptions, summaries, excerpts, compact rails,
   course details, and previews should be concise and constrained with explicit
   one-line CSS where needed.

@@ -93,6 +93,10 @@ export const themeScript = minify(`
     syncHarmoniaIframes();
   }
 
+  // iOS Safari only applies :active to a tapped element when the page
+  // listens for touches, so this empty listener turns pressed states on.
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
   document.addEventListener('click', function (event) {
     if (!event.target.closest) {
       return;

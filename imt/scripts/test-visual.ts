@@ -4173,6 +4173,78 @@ async function assertExperienceGroupLabelHoverHighlight(page: Page) {
 
 // A touch screen leaves the tapped element matching :hover until the next tap
 // elsewhere. Hover colors must not apply there, or they stick after a tap.
+// A real touch gesture, held: the pressed link shows the hover look and its
+// rail dot takes the section color, and both clear on release.
+async function assertTouchPressFeedback(page: Page) {
+  const title = page
+    .locator('#publications [data-testid="publication-title"]')
+    .first();
+
+  await title.scrollIntoViewIfNeeded();
+
+  const box = await title.boundingBox();
+
+  assert.ok(box, 'publication title should have a layout box');
+
+  const read = () =>
+    page.evaluate(() => {
+      const link = document.querySelector<HTMLElement>(
+        '#publications [data-testid="publication-title"]'
+      );
+      const dot = link
+        ?.closest('li')
+        ?.querySelector<HTMLElement>('[data-testid="publication-dot"]');
+      const probe = document.createElement('span');
+
+      probe.style.color = 'var(--roy-y)';
+      document.body.append(probe);
+      const yellow = getComputedStyle(probe).color;
+      probe.remove();
+
+      return {
+        pressed: link?.matches(':active') ?? false,
+        bar: link
+          ? !/0px 0px 0px 0px|none/.test(getComputedStyle(link).boxShadow)
+          : false,
+        dotIsYellow: dot
+          ? getComputedStyle(dot).backgroundColor === yellow
+          : false,
+        tapHighlight: getComputedStyle(
+          document.documentElement
+        ).getPropertyValue('-webkit-tap-highlight-color'),
+      };
+    });
+  const session = await page.context().newCDPSession(page);
+  const gesture = session.send('Input.synthesizeTapGesture', {
+    x: Math.round(box.x + 20),
+    y: Math.round(box.y + box.height / 2),
+    duration: 700,
+    gestureSourceType: 'touch',
+  });
+
+  await page.waitForTimeout(400);
+
+  const held = await read();
+
+  await gesture;
+  await page.waitForTimeout(100);
+
+  const released = await read();
+
+  assert.ok(
+    held.pressed && held.bar && held.dotIsYellow,
+    `a pressed rail title should show the bar and color its dot: ${JSON.stringify(held)}`
+  );
+  assert.ok(
+    !released.pressed && !released.bar && !released.dotIsYellow,
+    `press feedback should clear on release: ${JSON.stringify(released)}`
+  );
+  assert.ok(
+    /rgba\(0, 0, 0, 0\)|transparent/.test(held.tapHighlight),
+    `the browser tap flash should be off: ${held.tapHighlight}`
+  );
+}
+
 async function assertTouchHoverDoesNotStick(page: Page) {
   assert.equal(
     await page.evaluate(() => matchMedia('(hover: hover)').matches),
@@ -6898,6 +6970,7 @@ async function main() {
     });
     await touch.goto(baseUrl, { waitUntil: 'networkidle' });
     await assertTouchHoverDoesNotStick(touch);
+    await assertTouchPressFeedback(touch);
     await touch.close();
 
     const narrowMobile = await browser.newPage({

@@ -191,6 +191,9 @@
   }
   html {
     @apply scroll-pt-16 font-sans;
+    /* Every control draws its own pressed state, so the browser's tap
+       flash would only double it. */
+    -webkit-tap-highlight-color: transparent;
     scrollbar-color: color-mix(
         in oklch,
         var(--foreground) 76%,
@@ -432,11 +435,15 @@
     text-wrap: pretty;
   }
   /* A rail row's marker takes the row's section color while its title link
-     is hovered or focused. */
+     is hovered, pressed, or focused. */
+  .rail-link-hover-accent:has([data-rail-hover-source]:active)
+    > [data-rail-hover-target],
   .rail-link-hover-accent:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target] {
     color: var(--section-color);
   }
+  .rail-link-hover-accent:has([data-rail-hover-source]:active)
+    > [data-rail-hover-target]:not([data-rail-marker]),
   .rail-link-hover-accent:has([data-rail-hover-source]:focus-visible)
     > [data-rail-hover-target]:not([data-rail-marker]) {
     background-color: var(--section-color);
