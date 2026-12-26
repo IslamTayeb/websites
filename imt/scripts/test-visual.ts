@@ -3395,6 +3395,7 @@ async function assertMobileHeroContactUnderStory(page: Page) {
           groupExists: Boolean(group),
         };
       })(),
+      contactCardPadding: heroContactCardStyle?.padding ?? '',
       contactCardBorderStyle: heroContactCardStyle?.borderTopStyle ?? '',
       contactCardBorderWidth: heroContactCardStyle?.borderTopWidth ?? '',
       contactCardRadius: heroContactCardStyle?.borderTopLeftRadius ?? '',
@@ -3478,6 +3479,11 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     'contact card should use the tag rule: a 1px dotted border with square corners'
   );
   assert.ok(result.contactCardFilled, 'contact card should carry the tag tint');
+  assert.equal(
+    result.contactCardPadding,
+    '12px 8px',
+    'contact card should pad 12px top and bottom, 8px at the sides'
+  );
   assert.equal(
     result.contactDetailsTagName,
     'UL',
