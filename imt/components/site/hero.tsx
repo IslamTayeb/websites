@@ -13,9 +13,9 @@ function ContactDetails() {
   return (
     <div
       data-testid="hero-contact-card"
-      // 12px top and bottom, 8px at the sides. The links drop their commas
-      // for a 12px gap so two still fit the first line under the portrait.
-      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] px-2 py-3"
+      // Even 8px padding. The links drop their commas for a 12px gap so two
+      // still fit the first line under the portrait.
+      className="border border-dotted border-[var(--tag-rule)] bg-[var(--tag-background)] p-2"
     >
       {/* Tag-sized, so it sits under the links in the hierarchy. */}
       <span className="mb-1 block text-[11px] uppercase leading-none tracking-[0.12em] text-muted-foreground">
@@ -176,7 +176,8 @@ export function Hero() {
             <HeroStory />
             <div
               data-testid="hero-contact-mobile"
-              className="mt-3 font-mono text-sm leading-snug site-desktop:hidden"
+              // 16px above and below (the news rail adds 12px of the lower gap).
+              className="mb-1 mt-4 font-mono text-sm leading-snug site-desktop:hidden"
             >
               <ContactDetails />
             </div>

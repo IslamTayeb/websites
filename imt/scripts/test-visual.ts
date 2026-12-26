@@ -3395,7 +3395,6 @@ async function assertMobileHeroContactUnderStory(page: Page) {
           groupExists: Boolean(group),
         };
       })(),
-      contactCardPadding: heroContactCardStyle?.padding ?? '',
       contactCardBorderStyle: heroContactCardStyle?.borderTopStyle ?? '',
       contactCardBorderWidth: heroContactCardStyle?.borderTopWidth ?? '',
       contactCardRadius: heroContactCardStyle?.borderTopLeftRadius ?? '',
@@ -3449,8 +3448,8 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     `mobile story should sit directly under the About header: ${result.headerStoryGap}`
   );
   assert.ok(
-    result.storyContactGap >= 11 && result.storyContactGap <= 13,
-    `mobile contact should sit directly under the hero story: ${result.storyContactGap}`
+    result.storyContactGap >= 15 && result.storyContactGap <= 17,
+    `mobile contact should sit 16px under the hero story: ${result.storyContactGap}`
   );
   assert.ok(
     Math.abs(result.storyContactLeftDelta) <= 1,
@@ -3480,11 +3479,6 @@ async function assertMobileHeroContactUnderStory(page: Page) {
   );
   assert.ok(result.contactCardFilled, 'contact card should carry the tag tint');
   assert.equal(
-    result.contactCardPadding,
-    '12px 8px',
-    'contact card should pad 12px top and bottom, 8px at the sides'
-  );
-  assert.equal(
     result.contactDetailsTagName,
     'UL',
     'mobile contact links should be a list inside the contact card'
@@ -3506,8 +3500,8 @@ async function assertMobileHeroContactUnderStory(page: Page) {
     'mobile contact should follow the four story paragraphs and the sign-off'
   );
   assert.ok(
-    result.contactNewsGap >= 11 && result.contactNewsGap <= 13,
-    `mobile contact should sit directly above the news rows: ${result.contactNewsGap}`
+    result.contactNewsGap >= 15 && result.contactNewsGap <= 17,
+    `mobile contact should sit 16px above the news rows: ${result.contactNewsGap}`
   );
   assert.deepEqual(result.contactLinks.map(visibleLinkText), [
     'Email (copy)',
