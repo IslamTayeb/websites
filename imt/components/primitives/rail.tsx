@@ -36,7 +36,7 @@ export function RailItem({
   footer,
   className,
   titleClassName,
-  metaBelowOnMobile = false,
+  titleDetail,
   state,
   testId,
   connectorTestId = 'rail-connector',
@@ -67,10 +67,9 @@ export function RailItem({
   footer?: ReactNode;
   className?: string;
   titleClassName?: string;
-  // On phones the date normally floats at the top right and the title wraps
-  // under it at full width. Set this for sentence rows, where the date reads
-  // better on its own line under the text.
-  metaBelowOnMobile?: boolean;
+  // Rows under the title that belong to it (publication authors and venue).
+  // On phones the date sits between the title and this detail.
+  titleDetail?: ReactNode;
   state?: 'incoming' | 'present' | 'ended';
   testId?: string;
   connectorTestId?: string;
@@ -137,36 +136,34 @@ export function RailItem({
       >
         {marker}
       </span>
-      <div className="flex w-full min-w-0 flex-col gap-0.5">
-        {/* Desktop: title and date share one grid row. Phones: the date
-            comes first in the markup so it can float right, or sits under
-            the title when metaBelowOnMobile is set. */}
-        <div
-          className={cn(
-            'min-w-0 text-left site-desktop:grid site-desktop:grid-cols-[minmax(0,1fr)_auto] site-desktop:items-start site-desktop:gap-3',
-            metaBelowOnMobile ? 'flex flex-col gap-1' : 'flow-root'
-          )}
-        >
-          <span
-            data-testid="rail-meta"
-            className={cn(
-              'whitespace-nowrap font-mono text-sm leading-tight text-muted-foreground site-desktop:order-2 site-desktop:shrink-0 site-desktop:text-right',
-              metaBelowOnMobile
-                ? 'order-2'
-                : 'float-right ml-3 max-w-full site-desktop:float-none site-desktop:ml-0'
-            )}
-          >
-            {meta}
-          </span>
+      <div className="flex w-full min-w-0 flex-col max-site-desktop:[&>p+p]:mt-0.5 site-desktop:gap-0.5">
+        {/* Desktop: the date sits in a right column beside the title and its
+            detail. Phones: one column, with the date directly under the
+            title it dates and the detail after it. */}
+        <div className="flex min-w-0 flex-col text-left site-desktop:grid site-desktop:grid-cols-[minmax(0,1fr)_auto] site-desktop:items-start site-desktop:gap-x-3 site-desktop:gap-y-0.5">
           <span
             data-testid={titleTestId}
             className={cn(
-              'block min-w-0 text-base font-semibold leading-tight text-foreground',
+              'block min-w-0 text-base font-semibold leading-tight text-foreground site-desktop:col-start-1 site-desktop:row-start-1',
               titleClassName
             )}
           >
             {title}
           </span>
+          <span
+            data-testid="rail-meta"
+            className={cn(
+              'whitespace-nowrap font-mono text-sm leading-tight text-muted-foreground max-site-desktop:mt-1 site-desktop:col-start-2 site-desktop:row-start-1 site-desktop:text-right',
+              titleDetail && 'site-desktop:row-span-2'
+            )}
+          >
+            {meta}
+          </span>
+          {titleDetail ? (
+            <div className="min-w-0 site-desktop:col-start-1 site-desktop:row-start-2">
+              {titleDetail}
+            </div>
+          ) : null}
         </div>
         {[description, ...(descriptionLines ?? [])].map((row, index) =>
           row ? (

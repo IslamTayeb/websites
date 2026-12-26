@@ -47,18 +47,18 @@ export function Publications() {
             hoverAccent="y"
             connector={index === publications.length - 1 ? 'dashed' : 'solid'}
             title={
-              <span className="flex min-w-0 flex-col gap-0.5 max-site-desktop:block max-site-desktop:[&>*]:block max-site-desktop:[&>*+*]:mt-0.5">
-                <span className="block min-w-0">
-                  <ExternalLink
-                    href={publication.href}
-                    section="y"
-                    data-rail-hover-source="true"
-                    data-testid="publication-title"
-                    className="text-base font-semibold leading-tight text-foreground"
-                  >
-                    <RichText text={publication.title} />
-                  </ExternalLink>
-                </span>
+              <ExternalLink
+                href={publication.href}
+                section="y"
+                data-rail-hover-source="true"
+                data-testid="publication-title"
+                className="text-base font-semibold leading-tight text-foreground"
+              >
+                <RichText text={publication.title} />
+              </ExternalLink>
+            }
+            titleDetail={
+              <span className="flex min-w-0 flex-col gap-0.5">
                 <PublicationAuthors authors={publication.authors} />
                 <span
                   data-testid="publication-meta-line"

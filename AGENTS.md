@@ -145,10 +145,9 @@ Use meaningful commit messages that describe the why.
   uppercase `K` and always one decimal, including counts under 1,000 and whole
   thousands, and use parenthesized minutes, e.g. `1.0K words (4 mins)`,
   `3.0K words (12 mins)`, and `0.5K words (2 mins)`.
-- **Publication text stacks:** Publication title/author/type stacks should own
-  vertical rhythm with `flex flex-col gap-0.5`; avoid child `mt-*` margins.
-  Phones are the one exception: there the stack is `display: block` with 2px
-  top margins, because a flex box cannot wrap around the floated date.
+- **Publication text stacks:** The title is the row title; authors and
+  type/venue go in the rail row's `titleDetail`, a `flex flex-col gap-0.5`
+  stack that owns its vertical rhythm; avoid child `mt-*` margins.
 - **Show-more actions:** Bare disclosure labels use `show more...`; labeled index
   actions put the ellipsis after the destination, e.g.
   `show more on blog...` and `show more on Scholar...`. Collapse controls use
@@ -174,12 +173,12 @@ Use meaningful commit messages that describe the why.
   position, thickness, and color, masked into dots every 6px. The whole row
   toggles, and the dots turn solid section orange with the label on hover,
   press, and keyboard focus.
-- **Rail title/date balance:** On mobile rail rows the date floats at the top
-  right on one line and the title wraps under it at the full row width, so
-  long titles, advisor lists, and author lists are not squeezed into a narrow
-  column. Sentence rows (hero news) set `metaBelowOnMobile` and put the date
-  on its own line under the text instead. The date comes before the title in
-  the markup so it can float; desktop restores the order with the grid.
+- **Rail title/date balance:** On desktop the date sits in a right column
+  beside the title. On phones every rail row is one column: the title at full
+  row width, then the date on its own line directly under it (4px below,
+  flush above what follows), then the description, word count, or
+  `titleDetail`. A publication reads title, date, authors, venue. The title
+  comes before the date in the markup; the desktop grid places them.
 - **Section headers:** Plain ink titles with no mark, no number, and no bar,
   flush left on the rail's left edge (one gutter left of the row text), in
   bold uppercase mono with 0.1em tracking. Experience group labels share the

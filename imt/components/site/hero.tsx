@@ -145,7 +145,6 @@ function News() {
             ))}
             hoverAccent="r"
             meta={item.date}
-            metaBelowOnMobile
             connector={index < visibleNews.length - 1 ? 'solid' : 'none'}
           />
         );

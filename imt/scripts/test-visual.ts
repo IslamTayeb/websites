@@ -1521,9 +1521,10 @@ async function assertHome(page: Page) {
       ...(document
         .querySelector('#publications')
         ?.querySelectorAll<HTMLElement>(
-          '[data-testid="publication-title-wrap"] > span'
+          '[data-testid="publication-authors"]'
         ) ?? []),
-    ].map((stack) => {
+    ].map((authors) => {
+      const stack = authors.parentElement as HTMLElement;
       const style = getComputedStyle(stack);
 
       return {
@@ -1602,22 +1603,23 @@ async function assertHome(page: Page) {
           ?.textContent?.replace(/\s+/g, ' ')
           .trim() ?? ''
     );
-    // Rail rows put the date first in the markup; on desktop the grid still
-    // shows the title on the left and the date on the right of one row.
+    // Rail rows put the title first in the markup, then the date; on desktop
+    // the grid shows the title on the left and the date on the right of one
+    // row.
     const railMetaLayouts = [
       ...document.querySelectorAll<HTMLElement>('[data-testid="rail-meta"]'),
     ]
       .filter((meta) => meta.checkVisibility())
       .map((meta) => {
-        const title = meta.nextElementSibling as HTMLElement | null;
+        const title = meta.previousElementSibling as HTMLElement | null;
         const metaRect = meta.getBoundingClientRect();
         const titleRect = title?.getBoundingClientRect();
         const wrapRect = meta.parentElement?.getBoundingClientRect();
 
         return {
           text: meta.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-          isFirstChild: meta.parentElement?.firstElementChild === meta,
-          titleFollows: Boolean(
+          titleIsFirstChild: meta.parentElement?.firstElementChild === title,
+          titlePrecedes: Boolean(
             title?.matches(
               '[data-testid="rail-title"], [data-testid="publication-title-wrap"]'
             )
@@ -2909,9 +2911,9 @@ async function assertHome(page: Page) {
   assert.ok(
     result.railMetaLayouts.length >= 10 &&
       result.railMetaLayouts.every(
-        (meta) => meta.isFirstChild && meta.titleFollows
+        (meta) => meta.titleIsFirstChild && meta.titlePrecedes
       ),
-    'every rail row should put its date before its title in the markup'
+    'every rail row should put its date right after its title in the markup'
   );
   for (const meta of result.railMetaLayouts) {
     assert.ok(
@@ -3146,7 +3148,7 @@ async function assertHome(page: Page) {
         stack.flexDirection === 'column' &&
         stack.rowGap === 2
     ),
-    'publication title, authors, and metadata should use a gap-0.5 vertical stack'
+    'publication authors and metadata should use a gap-0.5 vertical stack'
   );
   assert.ok(
     result.publicationChildMarginTops.every(
@@ -3549,20 +3551,19 @@ async function assertMobileRailDescriptionsWrap(page: Page) {
   );
 }
 
-// On phones a rail date floats at the top right on one line and the title
-// wraps around it, running the full row width once it is past the date.
+// On phones a rail date sits on its own line directly under the title it
+// dates: 4px below it, left-aligned with it, and flush against whatever
+// follows (description, word count, or publication authors).
 async function assertMobileRailDateLayout({
   page,
   selector,
   label,
   singleLineDates = [],
-  requireTitleUnderDate = false,
 }: {
   page: Page;
   selector: string;
   label: string;
   singleLineDates?: string[];
-  requireTitleUnderDate?: boolean;
 }) {
   const result = await page.evaluate((selector) => {
     const dates = [...document.querySelectorAll<HTMLElement>(selector)].map(
@@ -3571,27 +3572,11 @@ async function assertMobileRailDateLayout({
         const rect = date.getBoundingClientRect();
         const wrap = date.parentElement;
         const wrapRect = wrap?.getBoundingClientRect();
-        const title = date.nextElementSibling as HTMLElement | null;
+        const title = date.previousElementSibling as HTMLElement | null;
         const titleRect = title?.getBoundingClientRect();
-        // Visible text only: a screen-reader-only note is clipped to 1px
-        // but its text node still reports a full-size box.
-        const titleLineRects: DOMRect[] = [];
-        const walker = title
-          ? document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
-          : null;
-
-        for (let node = walker?.nextNode(); node; node = walker?.nextNode()) {
-          if (node.parentElement?.closest('.sr-only')) continue;
-
-          const range = document.createRange();
-
-          range.selectNodeContents(node);
-          titleLineRects.push(
-            ...[...range.getClientRects()].filter(
-              (lineRect) => lineRect.width > 1 && lineRect.height > 1
-            )
-          );
-        }
+        const next = (date.nextElementSibling ??
+          wrap?.nextElementSibling ??
+          null) as HTMLElement | null;
 
         return {
           text: date.textContent?.replace(/\s+/g, ' ').trim() ?? '',
@@ -3599,33 +3584,22 @@ async function assertMobileRailDateLayout({
           visible: date.checkVisibility(),
           whiteSpace: style.whiteSpace,
           float: style.float,
-          marginLeft: style.marginLeft,
-          maxWidth: style.maxWidth,
+          textAlign: style.textAlign,
           height: rect.height,
           lineHeight: Number.parseFloat(style.lineHeight),
           wrapDisplay: wrap ? getComputedStyle(wrap).display : '',
-          isFirstChild: wrap?.firstElementChild === date,
-          titleIsNext: Boolean(
+          wrapDirection: wrap ? getComputedStyle(wrap).flexDirection : '',
+          titleIsFirstChild: wrap?.firstElementChild === title,
+          titleIsPrevious: Boolean(
             title?.matches(
               '[data-testid="rail-title"], [data-testid="publication-title-wrap"]'
             )
           ),
-          titleDisplay: title ? getComputedStyle(title).display : '',
-          topDelta: rect.top - (wrapRect?.top ?? 0),
-          rightDelta: (wrapRect?.right ?? 0) - rect.right,
+          gapUnderTitle: rect.top - (titleRect?.bottom ?? 0),
+          gapToNext: next ? next.getBoundingClientRect().top - rect.bottom : 0,
+          leftDelta: rect.left - (titleRect?.left ?? 0),
           titleLeftDelta: (titleRect?.left ?? 0) - (wrapRect?.left ?? 0),
           titleRightDelta: (wrapRect?.right ?? 0) - (titleRect?.right ?? 0),
-          titleOverlapsDate: titleLineRects.some(
-            (lineRect) =>
-              lineRect.right > rect.left + 0.5 &&
-              lineRect.top < rect.bottom - 0.5 &&
-              lineRect.bottom > rect.top + 0.5
-          ),
-          titleRunsUnderDate: titleLineRects.some(
-            (lineRect) =>
-              lineRect.top >= rect.bottom - 0.5 &&
-              lineRect.right > rect.left + 0.5
-          ),
         };
       }
     );
@@ -3642,39 +3616,36 @@ async function assertMobileRailDateLayout({
   assert.ok(visibleDates.length > 0, `${label} should render`);
   for (const date of result.dates) {
     assert.ok(
-      date.isFirstChild && date.titleIsNext,
-      `${label} should come before the title in the markup: ${date.text}`
+      date.titleIsFirstChild && date.titleIsPrevious,
+      `${label} should come right after the title in the markup: ${date.text}`
     );
     assert.ok(
-      date.float === 'right' &&
-        date.whiteSpace === 'nowrap' &&
-        date.marginLeft === '12px' &&
-        date.maxWidth === '100%',
-      `${label} should float right on one unbroken line: ${JSON.stringify(date)}`
+      date.float === 'none' && date.whiteSpace === 'nowrap',
+      `${label} should be one unbroken, unfloated line: ${JSON.stringify(date)}`
     );
   }
   for (const date of visibleDates) {
     assert.ok(
-      date.wrapDisplay === 'flow-root',
-      `${label} row should contain its floated date: ${JSON.stringify(date)}`
+      date.wrapDisplay === 'flex' && date.wrapDirection === 'column',
+      `${label} row should stack the title and date in one column: ${JSON.stringify(date)}`
     );
     assert.ok(
       date.lineHeight > 0 && date.height <= date.lineHeight * 1.5,
       `${label} should keep ${date.text} on one line`
     );
     assert.ok(
-      Math.abs(date.topDelta) <= 1 && Math.abs(date.rightDelta) <= 1,
-      `${label} should sit at the top right of its row: ${JSON.stringify(date)}`
+      Math.abs(date.gapUnderTitle - 4) <= 0.5 &&
+        Math.abs(date.leftDelta) <= 0.5 &&
+        (date.textAlign === 'left' || date.textAlign === 'start'),
+      `${label} should sit left-aligned 4px under its title: ${JSON.stringify(date)}`
     );
     assert.ok(
-      date.titleDisplay === 'block' &&
-        Math.abs(date.titleLeftDelta) <= 1 &&
-        Math.abs(date.titleRightDelta) <= 1,
-      `${label} title should be a full-width block the date floats inside: ${JSON.stringify(date)}`
+      Math.abs(date.gapToNext) <= 0.5,
+      `${label} should sit flush above the line that follows it: ${JSON.stringify(date)}`
     );
     assert.ok(
-      !date.titleOverlapsDate,
-      `${label} title text should wrap around ${date.text}, not run into it`
+      Math.abs(date.titleLeftDelta) <= 1 && Math.abs(date.titleRightDelta) <= 1,
+      `${label} title should use the full row width: ${JSON.stringify(date)}`
     );
   }
   assert.ok(
@@ -3688,95 +3659,45 @@ async function assertMobileRailDateLayout({
       `${label} should include ${text}`
     );
   }
-
-  if (requireTitleUnderDate) {
-    assert.ok(
-      visibleDates.some((date) => date.titleRunsUnderDate),
-      `${label} should let at least one long title wrap under its date at full width`
-    );
-  }
 }
 
-// On phones each news date sits on its own line under the sentence.
-async function assertMobileNewsDates(page: Page) {
+// On phones a publication reads title, date, authors, venue: the date 4px
+// under the title, the authors flush under the date, the venue 2px lower.
+async function assertMobilePublicationStack(page: Page) {
   const rows = await page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
-        '[data-testid="hero-news-row"]'
+        '#publications [data-testid="publication-row"]'
       ),
     ].map((row) => {
-      const meta = row.querySelector<HTMLElement>('[data-testid="rail-meta"]');
-      const title = row.querySelector<HTMLElement>(
-        '[data-testid="rail-title"]'
+      const [title, date, authors, venue] = [
+        'publication-title-wrap',
+        'rail-meta',
+        'publication-authors',
+        'publication-meta-line',
+      ].map((testId) =>
+        row
+          .querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+          ?.getBoundingClientRect()
       );
-      const metaRect = meta?.getBoundingClientRect();
-      const titleRect = title?.getBoundingClientRect();
-      const metaStyle = meta ? getComputedStyle(meta) : null;
 
       return {
-        text: meta?.textContent?.trim() ?? '',
-        metaFirstInMarkup: meta?.nextElementSibling === title,
-        wrapDisplay: meta?.parentElement
-          ? getComputedStyle(meta.parentElement).display
-          : '',
-        float: metaStyle?.float ?? '',
-        textAlign: metaStyle?.textAlign ?? '',
-        gap: (metaRect?.top ?? 0) - (titleRect?.bottom ?? 0),
-        leftDelta: (metaRect?.left ?? 0) - (titleRect?.left ?? 0),
-        height: metaRect?.height ?? 0,
-        lineHeight: Number.parseFloat(metaStyle?.lineHeight ?? '0'),
+        gaps: [
+          (date?.top ?? 0) - (title?.bottom ?? 0),
+          (authors?.top ?? 0) - (date?.bottom ?? 0),
+          (venue?.top ?? 0) - (authors?.bottom ?? 0),
+        ],
       };
     })
   );
 
-  assert.equal(rows.length, 3, 'mobile hero should render three news rows');
+  assert.equal(rows.length, 3, 'mobile publications should render');
   for (const row of rows) {
     assert.ok(
-      row.metaFirstInMarkup &&
-        row.wrapDisplay === 'flex' &&
-        row.float === 'none' &&
-        Math.abs(row.gap - 4) <= 0.5 &&
-        Math.abs(row.leftDelta) <= 0.5 &&
-        (row.textAlign === 'left' || row.textAlign === 'start') &&
-        row.height <= row.lineHeight * 1.5,
-      `mobile news date should sit on its own left-aligned line 4px under the sentence: ${JSON.stringify(row)}`
-    );
-  }
-}
-
-// On phones the publication title, authors, and venue are plain blocks so the
-// title can wrap around the floated date; 2px separates the lines.
-async function assertMobilePublicationStack(page: Page) {
-  const stacks = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll<HTMLElement>(
-        '#publications [data-testid="publication-title-wrap"] > span'
+      [4, 0, 2].every(
+        (expected, index) => Math.abs(row.gaps[index] - expected) <= 0.5
       ),
-    ].map((stack) => {
-      const children = [...stack.children] as HTMLElement[];
-
-      return {
-        display: getComputedStyle(stack).display,
-        childDisplays: children.map((child) => getComputedStyle(child).display),
-        gaps: children
-          .slice(1)
-          .map(
-            (child, index) =>
-              child.getBoundingClientRect().top -
-              children[index].getBoundingClientRect().bottom
-          ),
-      };
-    })
-  );
-
-  assert.equal(stacks.length, 3, 'mobile publications should render');
-  for (const stack of stacks) {
-    assert.ok(
-      stack.display === 'block' &&
-        stack.childDisplays.length === 3 &&
-        stack.childDisplays.every((display) => display === 'block') &&
-        stack.gaps.every((gap) => Math.abs(gap - 2) <= 0.5),
-      `mobile publication title/authors/venue should be blocks 2px apart: ${JSON.stringify(stack)}`
+      `mobile publication should read title, date, authors, venue at 4/0/2px: ${JSON.stringify(row)}`
     );
   }
 }
@@ -3982,8 +3903,8 @@ async function assertMobileHomeWrappedHighlights(page: Page) {
 async function assertMobileBlogWrappedHighlight(page: Page) {
   await assertWrappedInlineHighlight({
     page,
-    // The longest title: with the date floated, shorter ones now fit on one
-    // line at 390px.
+    // The longest listed title. With the date under it, it only wraps on a
+    // narrow phone, so this runs at 320px.
     selector: '#posts a[href="/blog/one-to-zero"]',
     label: 'mobile blog index title',
     colorVariable: 'var(--roy-b-text-on-bar)',
@@ -6952,12 +6873,10 @@ async function main() {
     await assertMobileRailDateLayout({
       page: mobile,
       selector:
-        '#experience [data-testid="rail-meta"], #writing [data-testid="rail-meta"], #publications [data-testid="rail-meta"]',
+        '#about [data-testid="rail-meta"], #experience [data-testid="rail-meta"], #writing [data-testid="rail-meta"], #publications [data-testid="rail-meta"]',
       label: 'mobile home rail dates',
       singleLineDates: ['Dec 2024 - Apr 2025', 'Sep 2025'],
-      requireTitleUnderDate: true,
     });
-    await assertMobileNewsDates(mobile);
     await assertMobilePublicationStack(mobile);
     await assertMobileFooterAlignment(mobile);
     await assertPostTagTypographyAndAlignment(mobile, 'mobile home');
@@ -6981,11 +6900,9 @@ async function main() {
     await assertMobileRailDateLayout({
       page: narrowMobile,
       selector:
-        '#experience [data-testid="rail-meta"], #writing [data-testid="rail-meta"], #publications [data-testid="rail-meta"]',
+        '#about [data-testid="rail-meta"], #experience [data-testid="rail-meta"], #writing [data-testid="rail-meta"], #publications [data-testid="rail-meta"]',
       label: 'narrow mobile home rail dates',
-      requireTitleUnderDate: true,
     });
-    await assertMobileNewsDates(narrowMobile);
     await assertMobilePublicationStack(narrowMobile);
     await assertMobileHomeWrappedHighlights(narrowMobile);
 
@@ -7000,7 +6917,6 @@ async function main() {
       viewport: { width: 390, height: 844 },
     });
     await mobileBlog.goto(`${baseUrl}/blog`, { waitUntil: 'networkidle' });
-    await assertMobileBlogWrappedHighlight(mobileBlog);
     await assertMobileRailDateLayout({
       page: mobileBlog,
       selector: '#posts [data-testid="rail-meta"]',
@@ -7008,6 +6924,15 @@ async function main() {
     });
     await assertPostTagTypographyAndAlignment(mobileBlog, 'mobile blog index');
     await screenshot(mobileBlog, 'blog-index-mobile');
+
+    const narrowMobileBlog = await browser.newPage({
+      viewport: { width: 320, height: 844 },
+    });
+    await narrowMobileBlog.goto(`${baseUrl}/blog`, {
+      waitUntil: 'networkidle',
+    });
+    await assertMobileBlogWrappedHighlight(narrowMobileBlog);
+    await narrowMobileBlog.close();
 
     const blog = await browser.newPage({
       viewport: { width: 1280, height: 900 },
