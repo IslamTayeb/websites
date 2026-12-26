@@ -224,7 +224,8 @@ date, count, label, or control, it is mono.
 - **Hero (desktop):** 30% portrait column with a dotted right rule, text in
   the rest. The portrait is hidden on mobile.
 - **Density:** descriptions and metadata are held to one line. On mobile,
-  each date takes its own line directly under the title it dates.
+  each date takes its own line directly under the title it dates (post
+  rows put it last, under the word count).
 
 ## Elevation & Depth
 

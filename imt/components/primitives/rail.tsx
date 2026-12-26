@@ -37,6 +37,7 @@ export function RailItem({
   className,
   titleClassName,
   titleDetail,
+  metaLastOnMobile = false,
   state,
   testId,
   connectorTestId = 'rail-connector',
@@ -70,6 +71,10 @@ export function RailItem({
   // Rows under the title that belong to it (publication authors and venue).
   // On phones the date sits between the title and this detail.
   titleDetail?: ReactNode;
+  // On phones, put the date on the row's last line (under the footer)
+  // instead of directly under the title. For rows whose footer is metadata
+  // too, like a post's word count.
+  metaLastOnMobile?: boolean;
   state?: 'incoming' | 'present' | 'ended';
   testId?: string;
   connectorTestId?: string;
@@ -140,7 +145,13 @@ export function RailItem({
         {/* Desktop: the date sits in a right column beside the title and its
             detail. Phones: one column, with the date directly under the
             title it dates and the detail after it. */}
-        <div className="flex min-w-0 flex-col text-left site-desktop:grid site-desktop:grid-cols-[minmax(0,1fr)_auto] site-desktop:items-start site-desktop:gap-x-3 site-desktop:gap-y-0.5">
+        <div
+          className={cn(
+            'min-w-0 text-left site-desktop:grid site-desktop:grid-cols-[minmax(0,1fr)_auto] site-desktop:items-start site-desktop:gap-x-3 site-desktop:gap-y-0.5',
+            // `contents` lets the date reorder past the footer.
+            metaLastOnMobile ? 'max-site-desktop:contents' : 'flex flex-col'
+          )}
+        >
           <span
             data-testid={titleTestId}
             className={cn(
@@ -153,7 +164,10 @@ export function RailItem({
           <span
             data-testid="rail-meta"
             className={cn(
-              'whitespace-nowrap font-mono text-sm leading-tight text-muted-foreground max-site-desktop:mt-1 site-desktop:col-start-2 site-desktop:row-start-1 site-desktop:text-right',
+              'whitespace-nowrap font-mono text-sm leading-tight text-muted-foreground site-desktop:col-start-2 site-desktop:row-start-1 site-desktop:text-right',
+              metaLastOnMobile
+                ? 'max-site-desktop:order-last max-site-desktop:mt-0.5'
+                : 'max-site-desktop:mt-1',
               titleDetail && 'site-desktop:row-span-2'
             )}
           >
@@ -180,7 +194,11 @@ export function RailItem({
             </p>
           ) : null
         )}
-        {footer ? <div>{footer}</div> : null}
+        {footer ? (
+          <div className={cn(metaLastOnMobile && 'max-site-desktop:mt-0.5')}>
+            {footer}
+          </div>
+        ) : null}
       </div>
     </li>
   );

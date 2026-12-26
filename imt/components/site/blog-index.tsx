@@ -48,6 +48,7 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
                   </span>
                 }
                 meta={formatMonthYear(post.manifest.publishedAt)}
+                metaLastOnMobile
                 footer={
                   <div
                     data-testid="blog-index-row-meta"
@@ -86,6 +87,7 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
                 </span>
               }
               meta={item.date}
+              metaLastOnMobile
               footer={
                 <div
                   data-testid="external-writing-meta"

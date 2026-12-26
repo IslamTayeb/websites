@@ -40,6 +40,7 @@ export async function WritingPreview() {
                 </span>
               }
               meta={formatMonthYear(post.manifest.publishedAt)}
+              metaLastOnMobile
               footer={
                 <div
                   data-testid="writing-row-meta"
