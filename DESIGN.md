@@ -224,8 +224,7 @@ date, count, label, or control, it is mono.
 - **Hero (desktop):** 30% portrait column with a dotted right rule, text in
   the rest. The portrait is hidden on mobile.
 - **Density:** descriptions and metadata are held to one line. On mobile,
-  each date takes its own line directly under the title it dates (post
-  rows put it last, under the word count).
+  each date takes its own line at the end of its row.
 
 ## Elevation & Depth
 
@@ -282,8 +281,8 @@ outside the underline. A `plain` variant has no underline and only changes
 color.
 
 **Rail entry.** Marker, 1px hairline connector to the next marker (5px of air
-at both ends), 600-weight title, right-aligned mono date (on phones, on its own line under
-the title), one-line detail. The
+at both ends), 600-weight title, right-aligned mono date (on phones, the row's last
+line), one-line detail. The
 marker takes the section color only while the title link is hovered or
 focused.
 
@@ -319,7 +318,7 @@ a second line.
 - **Do** set dates, counts, labels, and controls in mono; sentences in Open
   Sans.
 - **Do** hold blog titles at weight 600 in every list and on the article page.
-- **Do** keep entries to one line of detail and put the date under its title on mobile.
+- **Do** keep entries to one line of detail and put the date on the row's last line on mobile.
 - **Do** give every clickable control default, hover, pressed, disabled, and
   keyboard-focus states, with hover rules inside `@media (hover: hover)`.
 - **Do** keep the ledger, sheet frame, shadow, and hero portrait to 809px and

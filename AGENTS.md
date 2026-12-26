@@ -174,13 +174,12 @@ Use meaningful commit messages that describe the why.
   toggles, and the dots turn solid section orange with the label on hover,
   press, and keyboard focus.
 - **Rail title/date balance:** On desktop the date sits in a right column
-  beside the title. On phones every rail row is one column: the title at full
-  row width, then the date on its own line directly under it (4px below,
-  flush above what follows), then the description, word count, or
-  `titleDetail`. A publication reads title, date, authors, venue. Post rows
-  (writing preview and blog index) set `metaLastOnMobile` instead: the date
-  is the row's last line, under the word count. The title
-  comes before the date in the markup; the desktop grid places them.
+  beside the title. On phones every rail row is one column and the date is
+  its last line: title at full row width, then the description, word count,
+  or `titleDetail`, then the date 2px under that. A publication reads title,
+  authors, venue, date. The title comes before the date in the markup; on
+  phones the wrapper is `display: contents` so the date can reorder to the
+  end, and the desktop grid places them.
 - **Section headers:** Plain ink titles with no mark, no number, and no bar,
   flush left on the rail's left edge (one gutter left of the row text), in
   bold uppercase mono with 0.1em tracking. Experience group labels share the
