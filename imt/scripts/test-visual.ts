@@ -3703,6 +3703,39 @@ async function assertMobilePublicationStack(page: Page) {
   }
 }
 
+// On the narrowest phones the wordmark, blog link, and theme toggle still
+// fit on one line: nothing wraps and nothing overflows.
+async function assertNarrowHeaderOnOneLine(page: Page, label: string) {
+  const result = await page.evaluate(() => {
+    const row = document.querySelector<HTMLElement>(
+      '[data-testid="site-header"] > div'
+    );
+    const nav = row?.querySelector<HTMLElement>('[data-testid="wordmark"]');
+    const toggle = row?.querySelector<HTMLElement>(
+      '[data-testid="theme-toggle"]'
+    );
+
+    return {
+      rowHeight: row?.getBoundingClientRect().height ?? 0,
+      navHeight: nav?.getBoundingClientRect().height ?? 0,
+      gap:
+        (toggle?.getBoundingClientRect().left ?? 0) -
+        (nav?.getBoundingClientRect().right ?? 0),
+      overflow:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    };
+  });
+
+  assert.ok(
+    result.rowHeight <= 25 &&
+      result.navHeight <= 25 &&
+      result.gap >= 12 &&
+      result.overflow <= 1,
+    `${label} header should stay on one 24px line with the toggle clear of the wordmark: ${JSON.stringify(result)}`
+  );
+}
+
 async function assertMobileFooterAlignment(page: Page) {
   const result = await page.evaluate(() => {
     const footer = document.querySelector<HTMLElement>(
@@ -6898,6 +6931,7 @@ async function main() {
     });
     await narrowMobile.goto(baseUrl, { waitUntil: 'networkidle' });
     await assertMobileFooterAlignment(narrowMobile);
+    await assertNarrowHeaderOnOneLine(narrowMobile, 'narrow mobile home');
     await assertMobileRailDateLayout({
       page: narrowMobile,
       selector:
@@ -6933,6 +6967,7 @@ async function main() {
       waitUntil: 'networkidle',
     });
     await assertMobileBlogWrappedHighlight(narrowMobileBlog);
+    await assertNarrowHeaderOnOneLine(narrowMobileBlog, 'narrow mobile blog');
     await narrowMobileBlog.close();
 
     const blog = await browser.newPage({

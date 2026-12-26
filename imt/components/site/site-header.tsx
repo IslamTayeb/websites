@@ -28,7 +28,9 @@ function SparkleGlyph() {
 function Wordmark({ active }: { active: 'islam' | 'blog' }) {
   return (
     <nav
-      className="flex items-center gap-4 font-mono text-base"
+      // Below 360px the full 16px gaps no longer fit beside the theme toggle,
+      // so they halve instead of letting the name wrap.
+      className="flex items-center gap-2 whitespace-nowrap font-mono text-base min-[360px]:gap-4"
       aria-label="Site"
       data-testid="wordmark"
     >
@@ -71,7 +73,7 @@ function ThemeToggle() {
       data-testid="theme-toggle"
       data-theme-toggle
       className={cn(
-        'royb-link-plain section-color-n royb-link-hover-scope font-mono text-base',
+        'royb-link-plain section-color-n royb-link-hover-scope whitespace-nowrap font-mono text-base',
         inactiveClassName
       )}
     >
@@ -92,7 +94,7 @@ export function SiteHeader({ active }: { active: 'islam' | 'blog' }) {
   // No rule under the header: the ROYB band directly below is the separator.
   return (
     <header data-testid="site-header" className="bg-background py-3">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 min-[360px]:gap-4">
         <Wordmark active={active} />
         <ThemeToggle />
       </div>
