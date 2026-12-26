@@ -191,6 +191,12 @@ Use meaningful commit messages that describe the why.
   clears the 20% hover bar (hovered, pressed, and focused link text). Both
   sets have their own dark-theme values. Icons and rail marks keep the
   original hue on hover.
+- **Link cards:** A shared link (Discord, iMessage, Slack) shows only the
+  bare address and the moon: `og:title` is `imt.sh` on the homepage and
+  `imt.sh/blog` on the index, with no `og:site_name` and no description of
+  any kind. Chat apps fall back to the plain meta description, so no page
+  sets one. The name stays in the browser tab title and the bio in the
+  Person JSON-LD.
 - **Feeds:** `/blog/rss.xml` and `/blog/feed.xml` stay published and
   advertised in the page head, but no page shows a visible feed link.
 - **Contact:** The hero contact block is a card in the Tag language (1px

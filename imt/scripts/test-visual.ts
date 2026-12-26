@@ -1822,10 +1822,16 @@ async function assertHome(page: Page) {
       skipLinkPosition: skipLink ? getComputedStyle(skipLink).position : '',
       mainId: main?.id ?? '',
       feedLinks,
-      metaDescription:
-        document
-          .querySelector<HTMLMetaElement>('meta[name="description"]')
-          ?.getAttribute('content') ?? '',
+      // Every tag a chat app reads to build the link card, in page order.
+      linkCardMeta: [
+        ...document.querySelectorAll<HTMLMetaElement>(
+          'meta[name="description"], meta[property="og:title"], meta[property="og:description"], meta[property="og:site_name"], meta[name="twitter:title"], meta[name="twitter:description"]'
+        ),
+      ].map((meta) => [
+        meta.getAttribute('name') ?? meta.getAttribute('property'),
+        meta.getAttribute('content'),
+      ]),
+      documentTitle: document.title,
       canonicalHref:
         document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
           ?.href ?? '',
@@ -2134,9 +2140,14 @@ async function assertHome(page: Page) {
   assert.equal(result.canonicalHref, 'https://imt.sh/');
   assert.equal(result.ogUrl, 'https://imt.sh');
   assert.deepEqual(result.h1Texts, ['Islam Tayeb']);
-  assert.equal(
-    result.metaDescription,
-    'Islam Tayeb does research at LatchBio on making agents as good at science as they are at coding.'
+  assert.equal(result.documentTitle, 'Islam Tayeb');
+  assert.deepEqual(
+    result.linkCardMeta,
+    [
+      ['og:title', 'imt.sh'],
+      ['twitter:title', 'imt.sh'],
+    ],
+    'the link card should show only the bare address: no name, site name, or description'
   );
   assert.deepEqual(
     result.feedLinks,

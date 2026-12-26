@@ -16,7 +16,7 @@ type SocialImage = typeof siteMetadata.socialImage;
 /** Everything the layout renders into <head> for one page. */
 export type PageMeta = {
   title: string;
-  // Posts carry no summary; null keeps them from inheriting the homepage bio.
+  // No page sets one: link cards would fall back to it.
   description: string | null;
   canonical: string;
   robots?: { index: false; follow: false };
@@ -37,22 +37,25 @@ function pageTitle(title?: string) {
   return title ? `${title} | ${siteMetadata.title}` : siteMetadata.title;
 }
 
+// Link cards (Discord, iMessage, Slack) show only the bare address and the
+// moon: no name, no site name, no description. Chat apps fall back to the
+// plain meta description when the card has none, so these pages set none.
+// The name stays in the tab title and the bio in the Person JSON-LD.
+const cardHost = new URL(siteMetadata.url).host;
+
 export function buildHomeMetadata(): PageMeta {
   return {
     title: pageTitle(),
-    description: siteMetadata.description,
+    description: null,
     canonical: siteMetadata.url,
     openGraph: {
-      title: siteMetadata.title,
-      description: siteMetadata.description,
+      title: cardHost,
       url: siteMetadata.url,
-      siteName: siteMetadata.title,
       type: 'website',
       image: siteMetadata.socialImage,
     },
     twitter: {
-      title: siteMetadata.title,
-      description: siteMetadata.description,
+      title: cardHost,
       image: siteMetadata.socialImage,
     },
   };
@@ -60,21 +63,20 @@ export function buildHomeMetadata(): PageMeta {
 
 export function buildBlogIndexMetadata(): PageMeta {
   const url = absoluteSiteUrl('/blog');
+  const cardTitle = `${cardHost}/blog`;
 
   return {
     title: pageTitle('Blog'),
-    description: siteMetadata.description,
+    description: null,
     canonical: url,
     openGraph: {
-      title: 'Blog',
-      description: siteMetadata.description,
+      title: cardTitle,
       url,
       type: 'website',
       image: siteMetadata.socialImage,
     },
     twitter: {
-      title: 'Blog',
-      description: siteMetadata.description,
+      title: cardTitle,
       image: siteMetadata.socialImage,
     },
   };
