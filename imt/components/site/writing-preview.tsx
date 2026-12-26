@@ -54,7 +54,7 @@ export async function WritingPreview() {
         })}
         <RailActionItem testId="writing-action-row">
           <SectionActionLink href="/blog" section="b">
-            more on blog...
+            show more on blog...
           </SectionActionLink>
         </RailActionItem>
       </RailList>

@@ -81,7 +81,7 @@ export function Publications() {
         ))}
         <RailActionItem testId="publication-action-row">
           <SectionActionLink href={scholarProfileUrl} section="y">
-            more on Scholar...
+            show more on Scholar...
           </SectionActionLink>
         </RailActionItem>
       </RailList>

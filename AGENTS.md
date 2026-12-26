@@ -149,10 +149,10 @@ Use meaningful commit messages that describe the why.
   vertical rhythm with `flex flex-col gap-0.5`; avoid child `mt-*` margins.
   Phones are the one exception: there the stack is `display: block` with 2px
   top margins, because a flex box cannot wrap around the floated date.
-- **Show-more actions:** Bare disclosure labels use `more...`; labeled index
+- **Show-more actions:** Bare disclosure labels use `show more...`; labeled index
   actions put the ellipsis after the destination, e.g.
-  `more on blog...` and `more on Scholar...`. Collapse controls use
-  `less...`.
+  `show more on blog...` and `show more on Scholar...`. Collapse controls use
+  `show less...`.
 - **Rail hover accents:** Neutral rail dots should hover/focus to the owning
   section color only when the primary title hyperlink is hovered/focused. Hero
   news rows have no title link, so any link in the sentence turns the dot red. Rail

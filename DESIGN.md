@@ -294,8 +294,8 @@ Label and dots turn solid section orange on hover, press, and focus.
 tinted by tone. `technical` yellow, `opinion` red, `personal` blue,
 `external` neutral with an icon.
 
-**Show-more action.** Mono 14px muted link text: `more...`,
-`more on blog...`, `less...`.
+**Show-more action.** Mono 14px muted link text: `show more...`,
+`show more on blog...`, `show less...`.
 
 **Article prose.** 16px Open Sans at 1.625 leading, 1rem between blocks. Blue
 links with the same highlighter band. Code blocks on a flat tinted ground with

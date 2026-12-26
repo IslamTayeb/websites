@@ -3199,8 +3199,8 @@ async function assertHome(page: Page) {
     'more actions should align with the rail text edge'
   );
   assert.equal(result.footerBorderTopWidth, 1);
-  assert.ok(result.bodyText.includes('more on Scholar...'));
-  assert.ok(result.bodyText.includes('more on blog...'));
+  assert.ok(result.bodyText.includes('show more on Scholar...'));
+  assert.ok(result.bodyText.includes('show more on blog...'));
   assert.equal(result.footerUpdateText, `Last updated ${lastUpdated}`);
   assert.equal(
     result.footerQuoteExists,
@@ -3595,7 +3595,7 @@ async function assertMobileRailDateLayout({
 
         return {
           text: date.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-          // Rows in closed groups or past "more..." are unrendered.
+          // Rows in closed groups or past "show more..." are unrendered.
           visible: date.checkVisibility(),
           whiteSpace: style.whiteSpace,
           float: style.float,
@@ -4332,7 +4332,7 @@ async function assertExperienceLastRowConnectors(page: Page) {
       ),
     ].map((group) => ({
       kind: group.dataset.group ?? '',
-      // Roles only: the "more..." action row has no dot, and roles past
+      // Roles only: the "show more..." action row has no dot, and roles past
       // a group's visible count are hidden until it is checked. A closed
       // group's rows are all unrendered, so those keep every role.
       rows: [...group.querySelectorAll<HTMLElement>('li')]
@@ -4860,14 +4860,14 @@ async function assertExperienceInteractions(page: Page) {
   );
   await engineeringGroup.getByTestId('experience-group-toggle').click();
   assert.equal(await groupRows('engineering'), 1);
-  assert.equal((await engineeringMore.innerText()).trim(), 'more...');
+  assert.equal((await engineeringMore.innerText()).trim(), 'show more...');
   await engineeringMore.click();
   assert.equal(
     await groupRows('engineering'),
     3,
     'more should reveal the other two engineering rows'
   );
-  assert.equal((await engineeringMore.innerText()).trim(), 'less...');
+  assert.equal((await engineeringMore.innerText()).trim(), 'show less...');
   assert.deepEqual(
     await engineeringGroup
       .locator('li > [data-testid="rail-connector"]')
@@ -4904,14 +4904,14 @@ async function assertExperienceInteractions(page: Page) {
     2,
     'only research and engineering should render a more control'
   );
-  assert.equal((await researchMore.innerText()).trim(), 'more...');
+  assert.equal((await researchMore.innerText()).trim(), 'show more...');
   await researchMore.click();
   assert.equal(
     await groupRows('research'),
     5,
     'more should reveal the older research rows'
   );
-  assert.equal((await researchMore.innerText()).trim(), 'less...');
+  assert.equal((await researchMore.innerText()).trim(), 'show less...');
   await researchMore.click();
   assert.equal(
     await groupRows('research'),
@@ -5064,7 +5064,7 @@ async function assertExperienceInteractions(page: Page) {
 async function expectNoTeachingShowMore(page: Page) {
   const count = await page
     .locator('[data-testid="experience-group"][data-group="teaching"]')
-    .getByRole('button', { name: 'more...' })
+    .getByRole('button', { name: 'show more...' })
     .count();
 
   assert.equal(count, 0, 'teaching should not render more');

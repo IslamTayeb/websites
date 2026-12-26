@@ -156,7 +156,7 @@ function LinkedDescription({
 function RailGroup({ group }: { group: ExperienceGroup }) {
   const roles = group.roles;
   // Roles past `visibleCount` stay in the page but hidden until the
-  // "more..." checkbox is checked, so the group needs no page script.
+  // "show more..." checkbox is checked, so the group needs no page script.
   const visibleCount = group.visibleCount ?? roles.length;
   const hasHidden = roles.length > visibleCount;
   const markerHeights = roles.map((role) =>
@@ -176,7 +176,7 @@ function RailGroup({ group }: { group: ExperienceGroup }) {
         );
         const isHiddenRole = hasHidden && index >= visibleCount;
         // The last role shown by default trails off dashed toward
-        // "more...", and turns solid once the older roles follow it.
+        // "show more...", and turns solid once the older roles follow it.
         const isMoreEdge = hasHidden && index === visibleCount - 1;
 
         return (
@@ -265,10 +265,10 @@ function RailGroup({ group }: { group: ExperienceGroup }) {
           >
             <input type="checkbox" className="sr-only" />
             <span className="group-has-[:checked]/experience-more:hidden">
-              more...
+              show more...
             </span>
             <span className="hidden group-has-[:checked]/experience-more:inline">
-              less...
+              show less...
             </span>
           </label>
         </RailActionItem>
