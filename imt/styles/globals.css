@@ -406,15 +406,26 @@
       text-decoration-color: var(--section-color, var(--roy-b));
     }
   }
-  /* The link hover bar, at rest, in the section hue: it rises into the
-     bottom of the title's letters. Inline, so it is measured from the text's
-     own box like a hovered link; it stops short of the last letter's
-     trailing letter-spacing. */
-  /* TRIAL (style F): the exact link hover state at rest, bar plus hue text. */
+  /* A subscript sits on the underline, and the browser's own ink skipping
+     leaves the line touching its sides. A paper-colored stroke behind the
+     glyph clears the same air around it that g and p get. The stroke goes
+     away with the underline when the hover bar takes over. */
   .royb-link sub,
   .article-prose a sub {
-    text-decoration-skip-ink: auto;
-    text-underline-offset: inherit;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 3px var(--background);
+  }
+  .royb-link:active sub,
+  .royb-link:focus-visible sub,
+  .article-prose a:active sub,
+  .article-prose a:focus-visible sub {
+    -webkit-text-stroke: 0;
+  }
+  @media (hover: hover) {
+    .royb-link:hover sub,
+    .article-prose a:hover sub {
+      -webkit-text-stroke: 0;
+    }
   }
   .reading-copy {
     font-family: var(--font-sans);

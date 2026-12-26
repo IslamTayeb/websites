@@ -3994,6 +3994,41 @@ async function assertPublicationTitleUnderline(page: Page) {
   const firstTitle = page
     .locator('#publications [data-testid="publication-title"]')
     .first();
+  const subscriptTitle = page
+    .locator('#publications [data-testid="publication-title"]', {
+      has: page.locator('sub'),
+    })
+    .first();
+  const readSubscript = () =>
+    subscriptTitle.locator('sub').evaluate((sub) => {
+      const style = getComputedStyle(sub);
+      const probe = document.createElement('span');
+
+      probe.style.color = 'var(--background)';
+      sub.append(probe);
+      const paper = getComputedStyle(probe).color;
+      probe.remove();
+
+      return {
+        strokeWidth: style.webkitTextStrokeWidth,
+        strokeIsPaper: style.webkitTextStrokeColor === paper,
+        paintOrder: style.paintOrder,
+      };
+    });
+  const subscriptAtRest = await readSubscript();
+
+  assert.ok(
+    subscriptAtRest.strokeWidth === '3px' &&
+      subscriptAtRest.strokeIsPaper &&
+      subscriptAtRest.paintOrder.startsWith('stroke'),
+    `a subscript in a link should clear the underline with a paper stroke behind it: ${JSON.stringify(subscriptAtRest)}`
+  );
+  await subscriptTitle.hover();
+  assert.equal(
+    (await readSubscript()).strokeWidth,
+    '0px',
+    'the subscript stroke should go away while the hover bar shows'
+  );
 
   await firstTitle.hover();
 
