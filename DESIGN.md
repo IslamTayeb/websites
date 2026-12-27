@@ -143,7 +143,7 @@ Warm near-white paper, near-black ink, and four saturated section hues.
 
 ### Primary
 
-- **ROYB Red** (`oklch(0.62 0.24 27)`): About and the `islam tayeb` wordmark.
+- **ROYB Red** (`oklch(0.62 0.24 27)`): About and the `Islam Tayeb` wordmark.
   Links in the hero.
 - **ROYB Orange** (`oklch(0.7 0.2 55)`): Experience. Its close sibling
   **Focus Orange** (`oklch(0.68 0.2 45)`) is the text selection and the "present / incoming" experience marker.
@@ -255,7 +255,7 @@ Layering inside the page is done with rules and the Wash tone.
 **Page sheet.** Paper background, 20px gutters, ink frame and hard shadow on
 desktop. The 404 page drops the sheet and stands alone on the ledger.
 
-**Surface selector (wordmark).** `islam tayeb / blog` in mono 16px with a moon and a
+**Surface selector (wordmark).** `Islam Tayeb / Blog` in mono 16px with a moon and a
 sparkle glyph. The active surface is its section color (red, blue); the other
 and the slash are muted ink. Hover, press, and focus color the label
 and its icon together.

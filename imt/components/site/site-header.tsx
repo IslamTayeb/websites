@@ -44,7 +44,7 @@ function Wordmark({ active }: { active: 'islam' | 'blog' }) {
         )}
       >
         <MoonGlyph />
-        <RoybLinkText section="r">islam tayeb</RoybLinkText>
+        <RoybLinkText section="r">Islam Tayeb</RoybLinkText>
       </ExternalLink>
       <span aria-hidden className={inactiveClassName}>
         /
@@ -59,7 +59,7 @@ function Wordmark({ active }: { active: 'islam' | 'blog' }) {
         )}
       >
         <SparkleGlyph />
-        <RoybLinkText section="b">blog</RoybLinkText>
+        <RoybLinkText section="b">Blog</RoybLinkText>
       </ExternalLink>
     </nav>
   );

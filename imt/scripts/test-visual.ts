@@ -2500,7 +2500,7 @@ async function assertHome(page: Page) {
   );
   assert.deepEqual(
     result.wordmarkLinkTextStyles.map((item: { text: string }) => item.text),
-    ['islam tayeb', 'blog'],
+    ['Islam Tayeb', 'Blog'],
     'wordmark should render only the label text through the ROYB underline primitive'
   );
   assert.ok(
@@ -4715,7 +4715,7 @@ async function assertKeyboardFocus(page: Page) {
 
   assert.equal(
     wordmarkLink.text,
-    'islam tayeb',
+    'Islam Tayeb',
     'the second Tab stop should be the wordmark home link'
   );
   assertRing(wordmarkLink, 'wordmark link');

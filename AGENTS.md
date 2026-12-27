@@ -21,7 +21,7 @@ are changing.
 `imt/` is the official overhaul and replaces both the old
 `imt.sh` app and the old `apmoverflow.xyz` static blog. The active site
 uses: Open Sans + UI Mono, narrow document width, sharp borders, paper/ink
-base, the `islam tayeb / blog` selector, the top ROYB bar, and strong ROYB accents.
+base, the `Islam Tayeb / Blog` selector, the top ROYB bar, and strong ROYB accents.
 
 The desired feel is elevated minimalism with real density: whitespace separates
 ideas, not inflates the page. Keep it motionless: no animations, transitions,
