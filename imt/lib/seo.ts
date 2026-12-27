@@ -37,10 +37,11 @@ function pageTitle(title?: string) {
   return title ? `${title} | ${siteMetadata.title}` : siteMetadata.title;
 }
 
-// Link cards (Discord, iMessage, Slack) show only the bare address and the
-// moon: no name, no site name, no description. Chat apps fall back to the
-// plain meta description when the card has none, so these pages set none.
-// The name stays in the tab title and the bio in the Person JSON-LD.
+// Link cards (Discord, iMessage, Slack) show only a title and the moon: the
+// name on the homepage, the bare address on the blog index, and no site name
+// or description. Chat apps fall back to the plain meta description when the
+// card has none, so these pages set none. The bio stays in the Person
+// JSON-LD.
 const cardHost = new URL(siteMetadata.url).host;
 
 export function buildHomeMetadata(): PageMeta {
@@ -49,13 +50,13 @@ export function buildHomeMetadata(): PageMeta {
     description: null,
     canonical: siteMetadata.url,
     openGraph: {
-      title: cardHost,
+      title: siteMetadata.title,
       url: siteMetadata.url,
       type: 'website',
       image: siteMetadata.socialImage,
     },
     twitter: {
-      title: cardHost,
+      title: siteMetadata.title,
       image: siteMetadata.socialImage,
     },
   };

@@ -2144,10 +2144,10 @@ async function assertHome(page: Page) {
   assert.deepEqual(
     result.linkCardMeta,
     [
-      ['og:title', 'imt.sh'],
-      ['twitter:title', 'imt.sh'],
+      ['og:title', 'Islam Tayeb'],
+      ['twitter:title', 'Islam Tayeb'],
     ],
-    'the link card should show only the bare address: no name, site name, or description'
+    'the link card should show only the name as its title: no site name or description'
   );
   assert.deepEqual(
     result.feedLinks,
