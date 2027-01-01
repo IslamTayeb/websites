@@ -11,7 +11,7 @@ export const profile = {
   hometown: 'Egypt',
   email: 'islam.moh.islamm@gmail.com',
   // Completes "Islam Tayeb ..." in the link-preview description.
-  role: 'does research at LatchBio on making agents as good at science as they are at coding',
+  role: 'does research at LatchBio on making agents better at science',
 };
 
 export const heroParagraphs: TextSegment[][] = [
@@ -19,7 +19,7 @@ export const heroParagraphs: TextSegment[][] = [
     { text: 'I do research at ' },
     { text: 'LatchBio', href: profileLinks.latchBio },
     {
-      text: ', working on making agents as good at science as they are at coding. I studied CS at ',
+      text: ', making agents better at science. I studied CS at ',
     },
     { text: 'Duke University', href: profileLinks.dukeUniversity },
     { text: ', where I was advised by ' },
