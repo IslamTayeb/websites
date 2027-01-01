@@ -47,15 +47,8 @@ export const heroParagraphs: TextSegment[][] = [
   ],
   [
     {
-      text: 'I was born and raised in Egypt, but moved to Taif, Saudi Arabia during high school. I like to play ',
+      text: 'I was born and raised in Egypt, but moved to Taif, Saudi Arabia. During high school, I was a graphic designer for an ',
     },
-    { text: 'Tetris', href: profileLinks.tetris },
-    { text: ' and ' },
-    { text: 'Monkeytype', href: profileLinks.monkeytype },
-    { text: '.' },
-  ],
-  [
-    { text: 'In high school, I was a graphic designer for an ' },
     { text: 'esports team', href: profileLinks.esports },
     { text: '. I also played ' },
     { text: 'osu!', href: profileLinks.osu },
@@ -63,7 +56,11 @@ export const heroParagraphs: TextSegment[][] = [
     { text: 'few', href: profileLinks.skinOne },
     { text: ' ' },
     { text: 'skins', href: profileLinks.skinTwo },
-    { text: ' (500K+ downloads).' },
+    { text: ' (500K+ downloads). I like to play ' },
+    { text: 'Tetris', href: profileLinks.tetris },
+    { text: ' and ' },
+    { text: 'Monkeytype', href: profileLinks.monkeytype },
+    { text: '.' },
   ],
   // The sign-off, on its own line under the blurb.
   [

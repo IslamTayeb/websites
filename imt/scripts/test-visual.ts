@@ -3507,8 +3507,8 @@ async function assertMobileHeroContactUnderStory(page: Page) {
   );
   assert.equal(
     result.storyParagraphCount,
-    5,
-    'mobile contact should follow the four story paragraphs and the sign-off'
+    expectedHeroParagraphs.length,
+    'mobile contact should follow every story paragraph and the sign-off'
   );
   assert.ok(
     result.contactNewsGap >= 15 && result.contactNewsGap <= 17,
