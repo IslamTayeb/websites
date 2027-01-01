@@ -47,7 +47,7 @@ export const heroParagraphs: TextSegment[][] = [
   ],
   [
     {
-      text: 'I was born and raised in Egypt, but moved to Taif, Saudi Arabia. During high school, I was a graphic designer for an ',
+      text: 'I was born and raised in Egypt, then later moved to Taif, Saudi Arabia. During high school, I was a graphic designer for an ',
     },
     { text: 'esports team', href: profileLinks.esports },
     { text: '. I also played ' },
