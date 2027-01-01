@@ -1,6 +1,4 @@
-I came to the U.S. because a Saudi guy I knew on Discord, Khalid, told me I could.
-
-Every village, whether it's a family, a school, or a friend group, has preset paths you're expected to take. In my village, good students went to medical schools in Egypt. In Khalid's village, good students went to elite U.S. colleges. I never considered applying to American schools until I was in the 11th grade, when he said I had a shot.
+I came to the U.S. because a Saudi guy I knew on Discord, Khalid, told me I could. Every village, whether it's a family, a school, or a friend group, has preset paths you're expected to take. In my village, good students went to medical schools in Egypt. In Khalid's village, good students went to elite U.S. colleges. I never considered applying to American schools until I was in the 11th grade, when he said I had a shot.
 
 That simple suggestion, from someone I'd never even met in person, taught me a deeper truth about social mobility: you need an invitation to migrate between villages. Someone from the other village has to see how bad you want to migrate and validate your exodus. And if you decide to make the journey, you'll eventually become the villager who other people need an invitation from. That's when you learn an even harder truth: that both the inviter and invitee wind up paying a price for the migration.
 
