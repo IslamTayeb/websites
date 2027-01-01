@@ -19,7 +19,7 @@ export const heroParagraphs: TextSegment[][] = [
     { text: 'I do research at ' },
     { text: 'LatchBio', href: profileLinks.latchBio },
     {
-      text: ', making agents better at science. I studied CS at ',
+      text: ' making agents better at science. I studied CS at ',
     },
     { text: 'Duke University', href: profileLinks.dukeUniversity },
     { text: ', where I was advised by ' },
